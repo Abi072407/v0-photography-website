@@ -1,5 +1,17 @@
-<div class="container">
-  <h1 class="text-center mt-4">Gallery</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery - Neverless Photography</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body id="body" class="<%= user && user.theme === 'dark' ? 'dark-mode' : '' %>">
+  <%- include('partials/navbar') %>
+  
+  <main>
+    <div class="container">
+      <h1 class="text-center mt-4">Gallery</h1>
 
   <div class="filters">
     <a href="/gallery" class="active">All</a>
@@ -18,15 +30,15 @@
         </div>
       </div>
     <% } %>
+    </div>
   </div>
-</div>
 
-<div id="photoModal" class="modal">
-  <div class="modal-content">
-    <span class="close-modal" onclick="closeModal()">&times;</span>
-    <img id="modalImage" src="" alt="">
+  <div id="photoModal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal()">&times;</span>
+      <img id="modalImage" src="" alt="">
+    </div>
   </div>
-</div>
 
 <script>
 function openModal(imagePath) {
@@ -47,3 +59,29 @@ window.onclick = function(event) {
   }
 }
 </script>
+  </main>
+
+  <%- include('partials/footer') %>
+
+  <script>
+    function toggleTheme() {
+      const body = document.getElementById('body');
+      const newTheme = body.classList.contains('dark-mode') ? 'light' : 'dark';
+      
+      if (newTheme === 'dark') {
+        body.classList.add('dark-mode');
+      } else {
+        body.classList.remove('dark-mode');
+      }
+      
+      <% if (user) { %>
+        fetch('/profile/theme', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ theme: newTheme })
+        });
+      <% } %>
+    }
+  </script>
+</body>
+</html>
