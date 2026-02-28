@@ -6,15 +6,19 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import routes from './routes/index.js';
-import { authMiddleware } from './middleware/auth.js';
+import bcrypt from 'bcrypt';
 
 dotenv.config();
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Middleware
+// In-memory data store
+let users = [];
+let inquiries = [];
+let bookings = [];
+
+// Middleware setup
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
@@ -24,7 +28,7 @@ app.use(cors());
 app.use(session({
   secret: process.env.JWT_SECRET || 'your-secret-key',
   resave: false,
-  saveUninitialized: true,
+  saveUninitialized: false,
   cookie: { 
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -32,32 +36,171 @@ app.use(session({
   }
 }));
 
-// View engine
+// View engine setup
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Auth middleware
-app.use(authMiddleware);
+// User middleware
+app.use((req, res, next) => {
+  res.locals.user = req.session.user || null;
+  next();
+});
 
 // Routes
-app.use(routes);
+app.get('/', (req, res) => {
+  res.render('index');
+});
+
+app.get('/gallery', (req, res) => {
+  res.render('gallery');
+});
+
+app.get('/inquiry', (req, res) => {
+  res.render('inquiry');
+});
+
+app.post('/inquiry', (req, res) => {
+  const { name, email, subject, message } = req.body;
+  if (!name || !email || !subject || !message) {
+    return res.status(400).render('inquiry', { error: 'All fields required' });
+  }
+  inquiries.push({ id: inquiries.length + 1, name, email, subject, message, status: 'pending', created: new Date() });
+  res.render('inquiry', { success: 'Inquiry sent successfully!' });
+});
+
+app.get('/booking', (req, res) => {
+  res.render('booking');
+});
+
+app.post('/booking', (req, res) => {
+  const { name, email, eventDate, eventType, location, notes } = req.body;
+  if (!name || !email || !eventDate || !eventType) {
+    return res.status(400).render('booking', { error: 'All fields required' });
+  }
+  bookings.push({ id: bookings.length + 1, name, email, eventDate, eventType, location, notes, status: 'pending', created: new Date() });
+  res.render('booking', { success: 'Booking request submitted!' });
+});
+
+app.get('/login', (req, res) => {
+  res.render('login');
+});
+
+app.post('/login', async (req, res) => {
+  const { email, password } = req.body;
+  const user = users.find(u => u.email === email);
+  
+  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    return res.status(401).render('login', { error: 'Invalid credentials' });
+  }
+  
+  req.session.user = { id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin, theme: user.theme };
+  res.redirect('/profile');
+});
+
+app.get('/register', (req, res) => {
+  res.render('register');
+});
+
+app.post('/register', async (req, res) => {
+  const { name, email, password, confirmPassword } = req.body;
+  
+  if (!password || password !== confirmPassword) {
+    return res.status(400).render('register', { error: 'Passwords do not match' });
+  }
+  
+  if (users.find(u => u.email === email)) {
+    return res.status(400).render('register', { error: 'Email already exists' });
+  }
+  
+  const newUser = {
+    id: users.length + 1,
+    name,
+    email,
+    passwordHash: await bcrypt.hash(password, 10),
+    isAdmin: false,
+    theme: 'light'
+  };
+  users.push(newUser);
+  
+  req.session.user = { id: newUser.id, name: newUser.name, email: newUser.email, isAdmin: false, theme: 'light' };
+  res.redirect('/profile');
+});
+
+app.get('/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.redirect('/');
+  });
+});
+
+app.get('/profile', (req, res) => {
+  if (!req.session.user) return res.redirect('/login');
+  const userBookings = bookings.filter(b => b.email === req.session.user.email);
+  res.render('profile', { bookings: userBookings });
+});
+
+app.post('/profile/theme', (req, res) => {
+  if (!req.session.user) return res.status(401).json({ error: 'Unauthorized' });
+  const { theme } = req.body;
+  req.session.user.theme = theme;
+  res.json({ success: true });
+});
+
+app.get('/admin/dashboard', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).render('404');
+  res.render('admin/dashboard', { bookings, inquiries });
+});
+
+app.put('/admin/booking/:id', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  const { status } = req.body;
+  const booking = bookings.find(b => b.id === parseInt(req.params.id));
+  if (booking) booking.status = status;
+  res.json({ success: true });
+});
+
+app.put('/admin/inquiry/:id', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  const { status } = req.body;
+  const inquiry = inquiries.find(i => i.id === parseInt(req.params.id));
+  if (inquiry) inquiry.status = status;
+  res.json({ success: true });
+});
 
 // 404 handler
 app.use((req, res) => {
-  res.status(404).render('404', { user: req.user });
+  res.status(404).render('404');
 });
 
 // Error handler
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).send('Something went wrong!');
+  console.error('[v0]', err.message);
+  res.status(500).render('404');
 });
 
 // Start server
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-  console.log(`\nDemo Admin Login:`);
-  console.log(`Email: admin@photography.com`);
-  console.log(`Password: admin123`);
-});
+
+async function initServer() {
+  try {
+    // Initialize admin user
+    const adminHash = await bcrypt.hash('admin123', 10);
+    users.push({
+      id: 1,
+      name: 'Admin User',
+      email: 'admin@photography.com',
+      passwordHash: adminHash,
+      isAdmin: true,
+      theme: 'light'
+    });
+
+    app.listen(PORT, () => {
+      console.log(`[v0] Server running on http://localhost:${PORT}`);
+      console.log(`[v0] Demo Credentials: admin@photography.com / admin123`);
+    });
+  } catch (err) {
+    console.error('[v0] Initialization error:', err);
+    process.exit(1);
+  }
+}
+
+initServer();

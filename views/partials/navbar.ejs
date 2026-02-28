@@ -10,6 +10,9 @@
       <li><a href="/inquiry">Inquiry</a></li>
       <% if (user) { %>
         <li><a href="/profile">Profile</a></li>
+        <% if (user.isAdmin) { %>
+          <li><a href="/admin/dashboard">Admin</a></li>
+        <% } %>
         <li><a href="/logout">Logout</a></li>
       <% } else { %>
         <li><a href="/login">Login</a></li>

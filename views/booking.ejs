@@ -25,11 +25,10 @@
       <label for="eventType">Event Type *</label>
       <select id="eventType" name="eventType" required>
         <option value="">Select an event type</option>
-        <% if (eventTypes) { %>
-          <% eventTypes.forEach(type => { %>
-            <option value="<%= type.name %>"><%= type.name %></option>
-          <% }); %>
-        <% } %>
+        <option value="Wedding">Wedding</option>
+        <option value="Portrait">Portrait Session</option>
+        <option value="Event">Event Photography</option>
+        <option value="Commercial">Commercial</option>
       </select>
     </div>
 
