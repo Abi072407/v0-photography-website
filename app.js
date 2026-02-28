@@ -1,8 +1,5 @@
 import express from 'express';
-import bodyParser from 'body-parser';
-import cookieParser from 'cookie-parser';
 import session from 'express-session';
-import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -20,10 +17,8 @@ let bookings = [];
 
 // Middleware setup
 app.use(express.static(path.join(__dirname, 'public')));
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(bodyParser.json());
-app.use(cookieParser());
-app.use(cors());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
 app.use(session({
   secret: process.env.JWT_SECRET || 'your-secret-key',
