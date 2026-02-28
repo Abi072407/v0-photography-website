@@ -1,0 +1,20 @@
+<header>
+  <nav>
+    <a href="/">
+      <img src="/logo.png" alt="Neverless Logo" class="logo">
+    </a>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/gallery">Gallery</a></li>
+      <li><a href="/booking">Book Now</a></li>
+      <li><a href="/inquiry">Inquiry</a></li>
+      <% if (user) { %>
+        <li><a href="/profile">Profile</a></li>
+        <li><a href="/logout">Logout</a></li>
+      <% } else { %>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/register">Register</a></li>
+      <% } %>
+    </ul>
+  </nav>
+</header>

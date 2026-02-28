@@ -1,0 +1,61 @@
+<div class="hero">
+  <h1>Neverless Photography</h1>
+  <p>Capturing Moments, Creating Memories</p>
+  <a href="/booking" class="btn">Book a Session</a>
+</div>
+
+<div class="container">
+  <h2 class="text-center mt-4">Featured Work</h2>
+  
+  <div class="gallery-grid">
+    <% if (photos && photos.length > 0) { %>
+      <% photos.forEach(photo => { %>
+        <div class="photo-card" onclick="openModal('<%= photo.image_path %>')">
+          <img src="<%= photo.image_path %>" alt="<%= photo.title %>">
+          <div class="photo-overlay">
+            <h3><%= photo.title %></h3>
+          </div>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <p class="text-center">No photos available yet.</p>
+    <% } %>
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="/gallery" class="btn">View Full Gallery</a>
+  </div>
+
+  <div style="margin: 4rem 0; padding: 2rem; background-color: var(--accent); border-radius: 8px; text-align: center;">
+    <h2>Ready to Book?</h2>
+    <p style="margin: 1rem 0;">Let's create something beautiful together</p>
+    <a href="/booking" class="btn">Schedule Your Session</a>
+  </div>
+</div>
+
+<div id="photoModal" class="modal">
+  <div class="modal-content">
+    <span class="close-modal" onclick="closeModal()">&times;</span>
+    <img id="modalImage" src="" alt="">
+  </div>
+</div>
+
+<script>
+function openModal(imagePath) {
+  const modal = document.getElementById('photoModal');
+  const image = document.getElementById('modalImage');
+  image.src = imagePath;
+  modal.classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('photoModal').classList.remove('active');
+}
+
+window.onclick = function(event) {
+  const modal = document.getElementById('photoModal');
+  if (event.target == modal) {
+    modal.classList.remove('active');
+  }
+}
+</script>

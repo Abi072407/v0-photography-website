@@ -1,0 +1,72 @@
+CREATE DATABASE IF NOT EXISTS photography_portfolio;
+USE photography_portfolio;
+
+-- Users Table
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('user', 'admin') DEFAULT 'user',
+  theme ENUM('light', 'dark') DEFAULT 'light',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Gallery Photos Table
+CREATE TABLE gallery_photos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(200) NOT NULL,
+  description TEXT,
+  category VARCHAR(50) NOT NULL,
+  image_path VARCHAR(255) NOT NULL,
+  uploaded_by INT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- Inquiries Table
+CREATE TABLE inquiries (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL,
+  phone VARCHAR(20),
+  message TEXT NOT NULL,
+  status ENUM('new', 'read', 'replied') DEFAULT 'new',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Bookings Table
+CREATE TABLE bookings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL,
+  event_type VARCHAR(50) NOT NULL,
+  event_date DATE NOT NULL,
+  location VARCHAR(255),
+  notes TEXT,
+  status ENUM('pending', 'confirmed', 'cancelled') DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- Categories Table
+CREATE TABLE categories (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL,
+  description TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Insert default categories
+INSERT INTO categories (name, description) VALUES
+('Wedding', 'Wedding photography services'),
+('Portrait', 'Professional portrait sessions'),
+('Events', 'Event photography coverage'),
+('Commercial', 'Commercial and product photography'),
+('Nature', 'Landscape and nature photography');
+
+-- Insert admin user (password: admin123)
+INSERT INTO users (name, email, password, role) VALUES
+('Admin', 'admin@photography.com', '$2b$10$YqU8kqd8Zr7Ps7L5Qs5V.eM5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z', 'admin');

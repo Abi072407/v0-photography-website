@@ -1,0 +1,57 @@
+<div class="container">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
+    <h1>My Profile</h1>
+    <button class="btn" onclick="toggleTheme()">
+      Toggle Dark Mode
+    </button>
+  </div>
+
+  <div style="max-width: 600px; background-color: var(--accent); padding: 2rem; border-radius: 8px; margin: 2rem 0;">
+    <h2>Account Information</h2>
+    <div style="margin-top: 1rem;">
+      <p><strong>Name:</strong> <%= user.name %></p>
+      <p><strong>Email:</strong> <%= user.email %></p>
+      <p><strong>Member Since:</strong> <%= new Date(user.created_at).toLocaleDateString() %></p>
+      <p><strong>Current Theme:</strong> <%= user.theme || 'light' %></p>
+    </div>
+  </div>
+
+  <div style="background-color: var(--accent); padding: 2rem; border-radius: 8px;">
+    <h2>My Bookings</h2>
+    
+    <% if (bookings && bookings.length > 0) { %>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border);">
+              <th style="padding: 1rem; text-align: left;">Event Type</th>
+              <th style="padding: 1rem; text-align: left;">Date</th>
+              <th style="padding: 1rem; text-align: left;">Location</th>
+              <th style="padding: 1rem; text-align: left;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bookings.forEach(booking => { %>
+              <tr style="border-bottom: 1px solid var(--border);">
+                <td style="padding: 1rem;"><%= booking.event_type %></td>
+                <td style="padding: 1rem;"><%= new Date(booking.event_date).toLocaleDateString() %></td>
+                <td style="padding: 1rem;"><%= booking.location || 'N/A' %></td>
+                <td style="padding: 1rem;">
+                  <span style="padding: 0.25rem 0.75rem; border-radius: 4px; background-color: <%= booking.status === 'confirmed' ? '#c8e6c9' : booking.status === 'cancelled' ? '#ffcdd2' : '#fff9c4' %>;">
+                    <%= booking.status %>
+                  </span>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <p>You haven't made any bookings yet. <a href="/booking">Book a session now!</a></p>
+    <% } %>
+  </div>
+
+  <div style="margin-top: 2rem; text-align: center;">
+    <a href="/logout" class="btn btn-secondary">Logout</a>
+  </div>
+</div>
