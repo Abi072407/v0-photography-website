@@ -3,12 +3,21 @@ import session from 'express-session';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import bcrypt from 'bcrypt';
+import crypto from 'crypto';
 
 dotenv.config();
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Password hashing with Node's built-in crypto
+function hashPassword(password) {
+  return crypto.pbkdf2Sync(password, 'neverless-salt', 1000, 64, 'sha256').toString('hex');
+}
+
+function verifyPassword(password, hash) {
+  return hashPassword(password) === hash;
+}
 
 // In-memory data store
 let users = [];
@@ -18,7 +27,7 @@ let bookings = [];
 // Middleware setup
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.json()));
 
 app.use(session({
   secret: process.env.JWT_SECRET || 'your-secret-key',
@@ -80,11 +89,11 @@ app.get('/login', (req, res) => {
   res.render('login');
 });
 
-app.post('/login', async (req, res) => {
+app.post('/login', (req, res) => {
   const { email, password } = req.body;
   const user = users.find(u => u.email === email);
   
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+  if (!user || !verifyPassword(password, user.passwordHash)) {
     return res.status(401).render('login', { error: 'Invalid credentials' });
   }
   
@@ -96,7 +105,7 @@ app.get('/register', (req, res) => {
   res.render('register');
 });
 
-app.post('/register', async (req, res) => {
+app.post('/register', (req, res) => {
   const { name, email, password, confirmPassword } = req.body;
   
   if (!password || password !== confirmPassword) {
@@ -111,7 +120,7 @@ app.post('/register', async (req, res) => {
     id: users.length + 1,
     name,
     email,
-    passwordHash: await bcrypt.hash(password, 10),
+    passwordHash: hashPassword(password),
     isAdmin: false,
     theme: 'light'
   };
@@ -175,15 +184,14 @@ app.use((err, req, res, next) => {
 // Start server
 const PORT = process.env.PORT || 3000;
 
-async function initServer() {
+function initServer() {
   try {
     // Initialize admin user
-    const adminHash = await bcrypt.hash('admin123', 10);
     users.push({
       id: 1,
       name: 'Admin User',
       email: 'admin@photography.com',
-      passwordHash: adminHash,
+      passwordHash: hashPassword('admin123'),
       isAdmin: true,
       theme: 'light'
     });
