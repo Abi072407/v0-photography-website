@@ -27,7 +27,7 @@ let bookings = [];
 // Middleware setup
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json()));
+app.use(express.json());
 
 app.use(session({
   secret: process.env.JWT_SECRET || 'your-secret-key',
