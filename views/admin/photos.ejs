@@ -280,6 +280,7 @@
       <a href="/admin/photos" class="active">Manage Photos</a>
       <a href="/admin/bookings">Manage Bookings</a>
       <a href="/admin/inquiries">Client Inquiries</a>
+      <a href="/admin/settings">Settings</a>
       <a href="/logout" style="color: #ff6b6b; margin-top: 2rem;">Logout</a>
     </div>
 
@@ -375,20 +376,35 @@
 
     function handlePhotoUpload(e) {
       e.preventDefault();
-      const title = document.getElementById('photoTitle').value;
-      const category = document.getElementById('photoCategory').value;
-      const description = document.getElementById('photoDescription').value;
+      const formData = new FormData(document.getElementById('photoForm'));
+      const title = formData.get('title');
+      const category = formData.get('category');
+      const description = formData.get('description');
+      const photoFile = document.getElementById('photoFile').files[0];
       
-      fetch('/admin/photo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, category, description })
-      }).then(res => {
-        if (res.ok) {
-          alert('Photo uploaded successfully!');
-          closePhotoModal();
-          location.reload();
-        }
+      if (!photoFile) {
+        alert('Please select a photo file');
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const imageData = e.target.result;
+        
+        fetch('/admin/photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, category, description, imageData })
+        }).then(res => {
+          if (res.ok) {
+            alert('Photo uploaded: ' + title);
+            closePhotoModal();
+            location.reload();
+          }
+        }).catch(err => alert('Error uploading photo'));
+      };
+      reader.readAsDataURL(photoFile);
+    }
       }).catch(err => alert('Error uploading photo'));
     }
 

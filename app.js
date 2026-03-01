@@ -183,13 +183,14 @@ app.get('/admin/inquiries', (req, res) => {
 // Photo Management
 app.post('/admin/photo', (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const { title, category, description } = req.body;
+  const { title, category, description, imageData } = req.body;
   const newPhoto = {
     id: photos.length + 1,
     title,
     category,
     description,
-    image: '/placeholder.svg?width=300&height=300',
+    image: imageData || '/placeholder.svg?width=300&height=300',
+    featured: false,
     createdAt: new Date()
   };
   photos.push(newPhoto);
@@ -257,6 +258,38 @@ app.delete('/admin/inquiry/:id', (req, res) => {
     inquiries.splice(index, 1);
   }
   res.json({ success: true });
+});
+
+// Admin credential management
+app.get('/admin/settings', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login');
+  res.render('admin/settings', { user: req.session.user });
+});
+
+app.post('/admin/change-credentials', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  const { currentPassword, newEmail, newPassword, confirmPassword } = req.body;
+  
+  const adminUser = users.find(u => u.id === req.session.user.id);
+  if (!adminUser) return res.status(404).json({ error: 'Admin user not found' });
+  
+  if (!verifyPassword(currentPassword, adminUser.passwordHash)) {
+    return res.status(401).json({ error: 'Current password is incorrect' });
+  }
+  
+  if (newPassword && newPassword !== confirmPassword) {
+    return res.status(400).json({ error: 'New passwords do not match' });
+  }
+  
+  if (newEmail && newEmail !== adminUser.email && users.find(u => u.email === newEmail)) {
+    return res.status(400).json({ error: 'Email already in use' });
+  }
+  
+  if (newEmail) adminUser.email = newEmail;
+  if (newPassword) adminUser.passwordHash = hashPassword(newPassword);
+  
+  req.session.user.email = adminUser.email;
+  res.json({ success: true, message: 'Credentials updated successfully' });
 });
 
 // Debug endpoint

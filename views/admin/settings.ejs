@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Settings - Neverless Photography</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-container {
+      display: flex;
+      min-height: 100vh;
+      gap: 0;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+    .admin-sidebar {
+      background: linear-gradient(180deg, #0f0f0f 0%, #1a1a1a 100%);
+      color: white;
+      padding: 1.5rem 0;
+      width: 280px;
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+      position: sticky;
+      top: 0;
+    }
+    .admin-sidebar h3 {
+      padding: 0 2rem;
+      margin-bottom: 2rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .admin-sidebar a {
+      display: block;
+      padding: 1rem 2rem;
+      background: none;
+      border: none;
+      color: #ddd;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      font-weight: 500;
+    }
+    .admin-sidebar a:hover {
+      background-color: rgba(255,255,255,0.1);
+      color: white;
+      border-left-color: var(--primary);
+      padding-left: calc(2rem - 3px);
+    }
+    .admin-sidebar a.active {
+      background: rgba(0,0,0,0.3);
+      color: white;
+      border-left-color: var(--primary);
+      padding-left: calc(2rem - 3px);
+    }
+    .admin-main {
+      flex: 1;
+      padding: 3rem;
+      overflow-y: auto;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    }
+    .admin-header h1 {
+      margin: 0;
+      font-size: 2rem;
+      background: linear-gradient(135deg, #000 0%, #444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
+    .settings-card {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+      max-width: 600px;
+      margin-bottom: 2rem;
+    }
+    .settings-card h2 {
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #333;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.1);
+    }
+    .alert {
+      padding: 1rem;
+      border-radius: 6px;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+    .alert.success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: block;
+    }
+    .alert.error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+    }
+    .btn-submit {
+      flex: 1;
+      padding: 0.8rem;
+      background: linear-gradient(135deg, var(--primary) 0%, #555 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+    .info-box {
+      background-color: #f0f7ff;
+      border-left: 4px solid var(--primary);
+      padding: 1rem;
+      border-radius: 6px;
+      margin-top: 2rem;
+    }
+    .info-box h4 {
+      margin: 0 0 0.5rem 0;
+      color: var(--primary);
+    }
+    .info-box p {
+      margin: 0;
+      color: #555;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body id="body" class="<%= user && user.theme === 'dark' ? 'dark-mode' : '' %>">
+  <div class="admin-container">
+    <div class="admin-sidebar">
+      <h3>Neverless Admin</h3>
+      <a href="/admin">Dashboard</a>
+      <a href="/admin/photos">Manage Photos</a>
+      <a href="/admin/bookings">Manage Bookings</a>
+      <a href="/admin/inquiries">Client Inquiries</a>
+      <a href="/admin/settings" class="active">Settings</a>
+      <a href="/logout" style="color: #ff6b6b; margin-top: 2rem;">Logout</a>
+    </div>
+
+    <div class="admin-main">
+      <div class="admin-header">
+        <h1>Admin Settings</h1>
+        <span style="color: #666;">Account: <%= user ? user.email : 'Admin' %></span>
+      </div>
+
+      <div class="settings-card">
+        <h2>Change Login Credentials</h2>
+        <div id="alertMessage" class="alert"></div>
+
+        <form id="credentialsForm" onsubmit="handleCredentialsChange(event)">
+          <div class="form-group">
+            <label for="currentPassword">Current Password *</label>
+            <input type="password" id="currentPassword" name="currentPassword" required>
+          </div>
+
+          <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #ddd;">
+            <h4 style="margin-bottom: 1rem;">Update Email (Optional)</h4>
+            <div class="form-group">
+              <label for="newEmail">New Email Address</label>
+              <input type="email" id="newEmail" name="newEmail" placeholder="Leave blank to keep current email">
+            </div>
+          </div>
+
+          <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #ddd;">
+            <h4 style="margin-bottom: 1rem;">Change Password (Optional)</h4>
+            <div class="form-group">
+              <label for="newPassword">New Password</label>
+              <input type="password" id="newPassword" name="newPassword" placeholder="Leave blank to keep current password">
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">Confirm New Password</label>
+              <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm new password">
+            </div>
+          </div>
+
+          <div class="btn-group" style="margin-top: 2rem;">
+            <button type="submit" class="btn-submit">Update Credentials</button>
+          </div>
+        </form>
+
+        <div class="info-box">
+          <h4>Security Tips</h4>
+          <p>
+            - Use a strong password (mix of uppercase, lowercase, numbers, and symbols)<br>
+            - Never share your admin credentials with others<br>
+            - Change your password regularly<br>
+            - Use a unique email address that only you have access to
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleCredentialsChange(e) {
+      e.preventDefault();
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newEmail = document.getElementById('newEmail').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const alertDiv = document.getElementById('alertMessage');
+
+      if (newPassword || newEmail) {
+        fetch('/admin/change-credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword, newEmail, newPassword, confirmPassword })
+        }).then(res => res.json()).then(data => {
+          alertDiv.className = 'alert ' + (data.success ? 'success' : 'error');
+          alertDiv.textContent = data.message || data.error;
+          if (data.success) {
+            document.getElementById('credentialsForm').reset();
+            setTimeout(() => { location.reload(); }, 2000);
+          }
+        }).catch(err => {
+          alertDiv.className = 'alert error';
+          alertDiv.textContent = 'Error updating credentials';
+        });
+      } else {
+        alertDiv.className = 'alert error';
+        alertDiv.textContent = 'Please enter at least one new email or password';
+      }
+    }
+
+    function toggleTheme() {
+      const body = document.getElementById('body');
+      const newTheme = body.classList.contains('dark-mode') ? 'light' : 'dark';
+      
+      if (newTheme === 'dark') {
+        body.classList.add('dark-mode');
+      } else {
+        body.classList.remove('dark-mode');
+      }
+    }
+  </script>
+</body>
+</html>
