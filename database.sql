@@ -6,8 +6,8 @@ CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(100) UNIQUE NOT NULL,
-  password VARCHAR(255) NOT NULL,
-  role ENUM('user', 'admin') DEFAULT 'user',
+  password_hash VARCHAR(255) NOT NULL,
+  is_admin BOOLEAN DEFAULT FALSE,
   theme ENUM('light', 'dark') DEFAULT 'light',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -19,7 +19,8 @@ CREATE TABLE gallery_photos (
   title VARCHAR(200) NOT NULL,
   description TEXT,
   category VARCHAR(50) NOT NULL,
-  image_path VARCHAR(255) NOT NULL,
+  image VARCHAR(255) NOT NULL,
+  featured BOOLEAN DEFAULT FALSE,
   uploaded_by INT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
@@ -30,7 +31,7 @@ CREATE TABLE inquiries (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(100) NOT NULL,
-  phone VARCHAR(20),
+  subject VARCHAR(200),
   message TEXT NOT NULL,
   status ENUM('new', 'read', 'replied') DEFAULT 'new',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
