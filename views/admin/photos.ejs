@@ -411,7 +411,7 @@
     }
 
     function toggleFeatured(id, featured) {
-      fetch(`/admin/photo/${id}/feature`, {
+      fetch(`/admin/photo/${id}/featured`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ featured })

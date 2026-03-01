@@ -112,12 +112,42 @@ app.use((req, res, next) => {
 });
 
 // Routes
-app.get('/', (req, res) => {
-  res.render('index', { photos });
+app.get('/', async (req, res) => {
+  try {
+    let photoList = photos; // fallback to in-memory
+    
+    // Fetch from database if connected
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      const [rows] = await conn.execute('SELECT id, title, description, category, image, featured FROM gallery_photos ORDER BY created_at DESC');
+      conn.release();
+      photoList = rows;
+    }
+    
+    res.render('index', { photos: photoList, user: req.session.user });
+  } catch (err) {
+    console.log('[v0] Error loading homepage:', err);
+    res.render('index', { photos: photos, user: req.session.user });
+  }
 });
 
-app.get('/gallery', (req, res) => {
-  res.render('gallery', { photos });
+app.get('/gallery', async (req, res) => {
+  try {
+    let photoList = photos; // fallback to in-memory
+    
+    // Fetch from database if connected
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      const [rows] = await conn.execute('SELECT id, title, description, category, image, featured FROM gallery_photos ORDER BY created_at DESC');
+      conn.release();
+      photoList = rows;
+    }
+    
+    res.render('gallery', { photos: photoList, user: req.session.user });
+  } catch (err) {
+    console.log('[v0] Error loading gallery:', err);
+    res.render('gallery', { photos: photos, user: req.session.user });
+  }
 });
 
 app.get('/inquiry', (req, res) => {
@@ -433,6 +463,27 @@ app.put('/admin/photo/:id/feature', async (req, res) => {
   }
 });
 
+app.put('/admin/photo/:id/featured', async (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  
+  try {
+    const { featured } = req.body;
+    
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      await conn.execute('UPDATE gallery_photos SET featured = ? WHERE id = ?', [featured ? 1 : 0, req.params.id]);
+      conn.release();
+    } else {
+      const photo = photos.find(p => p.id === parseInt(req.params.id));
+      if (photo) photo.featured = featured;
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.log('[v0] Error updating featured status:', err);
+    res.status(500).json({ error: 'Failed to update photo' });
+  }
+});
+
 app.delete('/admin/photo/:id', async (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
   
@@ -452,41 +503,7 @@ app.delete('/admin/photo/:id', async (req, res) => {
   }
 });
 
-// Booking Management
-app.put('/admin/booking/:id', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const { status } = req.body;
-  const booking = bookings.find(b => b.id === parseInt(req.params.id));
-  if (booking) booking.status = status;
-  res.json({ success: true });
-});
-
-app.delete('/admin/booking/:id', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const index = bookings.findIndex(b => b.id === parseInt(req.params.id));
-  if (index > -1) {
-    bookings.splice(index, 1);
-  }
-  res.json({ success: true });
-});
-
-// Inquiry Management
-app.put('/admin/inquiry/:id', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const { status } = req.body;
-  const inquiry = inquiries.find(i => i.id === parseInt(req.params.id));
-  if (inquiry) inquiry.status = status;
-  res.json({ success: true });
-});
-
-app.delete('/admin/inquiry/:id', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const index = inquiries.findIndex(i => i.id === parseInt(req.params.id));
-  if (index > -1) {
-    inquiries.splice(index, 1);
-  }
-  res.json({ success: true });
-});
+// Old endpoints removed - using async database endpoints below
 
 // Admin credential management
 app.get('/admin/settings', (req, res) => {
