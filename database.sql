@@ -71,4 +71,4 @@ INSERT INTO categories (name, description) VALUES
 -- Insert admin user (password: admin123)
 -- Hash generated with: crypto.pbkdf2Sync('admin123', 'neverless-salt', 1000, 64, 'sha256').toString('hex')
 INSERT INTO users (name, email, password_hash, is_admin) VALUES
-('Admin', 'admin@photography.com', 'd5f6f93e91f55c1b5f7d8e4c1a2b3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c', 1);
+('Admin', 'admin@photography.com', 'c3c3554b495c39759eab54da9c67a69fd4c6868e1def90a30bc1ed1f592a0c839c838f5ce89ed3893f64fe98bc8beb42d12398063cc2e8ed103b887ac0e33289', 1);
