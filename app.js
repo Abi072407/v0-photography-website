@@ -299,10 +299,23 @@ app.get('/logout', (req, res) => {
   });
 });
 
-app.get('/profile', (req, res) => {
+app.get('/profile', async (req, res) => {
   if (!req.session.user) return res.redirect('/login');
-  const userBookings = bookings.filter(b => b.email === req.session.user.email);
-  res.render('profile', { bookings: userBookings });
+  try {
+    let userBookings = bookings.filter(b => b.email === req.session.user.email);
+    
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      const [rows] = await conn.execute('SELECT * FROM bookings WHERE email = ? ORDER BY created_at DESC', [req.session.user.email]);
+      conn.release();
+      userBookings = rows;
+    }
+    
+    res.render('profile', { bookings: userBookings, user: req.session.user });
+  } catch (err) {
+    console.log('[v0] Profile error:', err);
+    res.render('profile', { bookings: [], user: req.session.user });
+  }
 });
 
 app.post('/profile/theme', (req, res) => {
@@ -316,24 +329,52 @@ app.post('/profile/theme', (req, res) => {
 app.get('/admin', async (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login');
   let userList = users.filter(u => !u.isAdmin).slice(1);
+  let bookingList = bookings;
+  let inquiryList = inquiries;
+  let photoList = photos;
   
   if (dbConnected) {
     try {
       const conn = await pool.getConnection();
-      const [rows] = await conn.execute('SELECT id, name, email, is_admin, created_at FROM users WHERE is_admin = 0 ORDER BY created_at DESC');
+      const [users_rows] = await conn.execute('SELECT id, name, email, is_admin, created_at FROM users WHERE is_admin = 0 ORDER BY created_at DESC');
+      const [bookings_rows] = await conn.execute('SELECT * FROM bookings ORDER BY created_at DESC');
+      const [inquiries_rows] = await conn.execute('SELECT * FROM inquiries ORDER BY created_at DESC');
+      const [photos_rows] = await conn.execute('SELECT * FROM gallery_photos ORDER BY created_at DESC');
       conn.release();
-      userList = rows;
+      userList = users_rows;
+      bookingList = bookings_rows;
+      inquiryList = inquiries_rows;
+      photoList = photos_rows;
     } catch (err) {
-      console.log('[v0] Error fetching users:', err);
+      console.log('[v0] Error fetching admin data:', err);
     }
   }
   
-  res.render('admin/dashboard', { bookings, inquiries, photos, users: userList, user: req.session.user });
+  res.render('admin/dashboard', { bookings: bookingList, inquiries: inquiryList, photos: photoList, users: userList, user: req.session.user });
 });
 
-app.get('/admin/dashboard', (req, res) => {
+app.get('/admin/dashboard', async (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).render('404');
-  res.render('admin/dashboard', { bookings, inquiries, photos, user: req.session.user });
+  let bookingList = bookings;
+  let inquiryList = inquiries;
+  let photoList = photos;
+  
+  if (dbConnected) {
+    try {
+      const conn = await pool.getConnection();
+      const [bookings_rows] = await conn.execute('SELECT * FROM bookings ORDER BY created_at DESC');
+      const [inquiries_rows] = await conn.execute('SELECT * FROM inquiries ORDER BY created_at DESC');
+      const [photos_rows] = await conn.execute('SELECT * FROM gallery_photos ORDER BY created_at DESC');
+      conn.release();
+      bookingList = bookings_rows;
+      inquiryList = inquiries_rows;
+      photoList = photos_rows;
+    } catch (err) {
+      console.log('[v0] Error fetching dashboard data:', err);
+    }
+  }
+  
+  res.render('admin/dashboard', { bookings: bookingList, inquiries: inquiryList, photos: photoList, user: req.session.user });
 });
 
 app.get('/admin/photos', async (req, res) => {
