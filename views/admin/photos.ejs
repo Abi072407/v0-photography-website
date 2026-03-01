@@ -395,17 +395,20 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title, category, description, imageData })
-        }).then(res => {
-          if (res.ok) {
-            alert('Photo uploaded: ' + title);
+        }).then(res => res.json()).then(data => {
+          if (data.success) {
+            console.log('[v0] Photo uploaded successfully');
             closePhotoModal();
-            location.reload();
+            setTimeout(() => location.reload(), 500);
+          } else {
+            alert('Error: ' + (data.error || 'Failed to upload'));
           }
-        }).catch(err => alert('Error uploading photo'));
+        }).catch(err => {
+          console.log('[v0] Upload error:', err);
+          alert('Error uploading photo: ' + err.message);
+        });
       };
       reader.readAsDataURL(photoFile);
-    }
-      }).catch(err => alert('Error uploading photo'));
     }
 
     function toggleFeatured(id, featured) {
@@ -413,20 +416,32 @@
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ featured })
-      }).then(res => {
-        if (res.ok) {
-          location.reload();
+      }).then(res => res.json()).then(data => {
+        if (data.success) {
+          console.log('[v0] Photo feature toggled');
+          setTimeout(() => location.reload(), 300);
+        } else {
+          alert('Error: ' + (data.error || 'Failed to update'));
         }
-      }).catch(err => alert('Error updating photo'));
+      }).catch(err => {
+        console.log('[v0] Toggle error:', err);
+        alert('Error updating photo');
+      });
     }
 
     function deletePhoto(id) {
       if (confirm('Are you sure you want to delete this photo?')) {
         fetch(`/admin/photo/${id}`, { method: 'DELETE' })
-          .then(res => {
-            if (res.ok) {
-              location.reload();
+          .then(res => res.json()).then(data => {
+            if (data.success) {
+              console.log('[v0] Photo deleted');
+              setTimeout(() => location.reload(), 300);
+            } else {
+              alert('Error: ' + (data.error || 'Failed to delete'));
             }
+          }).catch(err => {
+            console.log('[v0] Delete error:', err);
+            alert('Error deleting photo');
           });
       }
     }
