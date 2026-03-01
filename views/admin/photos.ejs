@@ -7,52 +7,64 @@
   <link rel="stylesheet" href="/css/style.css">
   <style>
     .admin-container {
-      display: grid;
-      grid-template-columns: 250px 1fr;
+      display: flex;
       min-height: 100vh;
       gap: 0;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
     }
     .admin-sidebar {
-      background-color: #1a1a1a;
+      background: linear-gradient(180deg, #0f0f0f 0%, #1a1a1a 100%);
       color: white;
-      padding: 2rem 0;
-      position: fixed;
-      width: 250px;
+      padding: 1.5rem 0;
+      width: 280px;
       height: 100vh;
       overflow-y: auto;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+      position: sticky;
+      top: 0;
     }
     .admin-sidebar h3 {
       padding: 0 2rem;
-      margin-bottom: 1.5rem;
-      font-size: 1.2rem;
-      border-bottom: 1px solid #333;
-      padding-bottom: 1rem;
+      margin-bottom: 2rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
     .admin-sidebar a {
       display: block;
-      width: 100%;
       padding: 1rem 2rem;
       background: none;
       border: none;
-      color: white;
+      color: #ddd;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.2s;
-      font-size: 1rem;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
       text-decoration: none;
+      border-left: 3px solid transparent;
+      font-weight: 500;
     }
     .admin-sidebar a:hover {
-      background-color: #333;
+      background-color: rgba(255,255,255,0.1);
+      color: white;
+      border-left-color: var(--primary);
+      padding-left: calc(2rem - 3px);
     }
     .admin-sidebar a.active {
-      background-color: var(--primary);
-      border-left: 4px solid var(--primary);
-      padding-left: calc(2rem - 4px);
+      background: rgba(0,0,0,0.3);
+      color: white;
+      border-left-color: var(--primary);
+      padding-left: calc(2rem - 3px);
     }
     .admin-main {
-      margin-left: 250px;
-      padding: 2rem;
-      background-color: #f5f5f5;
+      flex: 1;
+      padding: 3rem;
+      overflow-y: auto;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
     }
     .admin-header {
       display: flex;
@@ -60,21 +72,31 @@
       align-items: center;
       margin-bottom: 2rem;
       background: white;
-      padding: 1.5rem;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    }
+    .admin-header h1 {
+      margin: 0;
+      font-size: 2rem;
+      background: linear-gradient(135deg, #000 0%, #444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
     }
     .admin-section {
       background: white;
-      padding: 2rem;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
     }
     .admin-section h2 {
       margin-bottom: 1.5rem;
       color: var(--primary);
-      border-bottom: 2px solid var(--accent);
+      border-bottom: 3px solid var(--primary);
       padding-bottom: 1rem;
+      font-size: 1.5rem;
     }
     .gallery-grid {
       display: grid;
@@ -327,6 +349,10 @@
         <div class="form-group">
           <label for="photoDescription">Description</label>
           <textarea id="photoDescription" name="description" style="height: 100px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="photoFile">Select Photo File *</label>
+          <input type="file" id="photoFile" name="photoFile" accept="image/*" required style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; width: 100%; cursor: pointer;">
         </div>
         <div style="display: flex; gap: 1rem; justify-content: flex-end;">
           <button type="button" class="action-btn" style="background-color: #999;" onclick="closePhotoModal()">Cancel</button>
