@@ -149,11 +149,52 @@ app.post('/profile/theme', (req, res) => {
   res.json({ success: true });
 });
 
-app.get('/admin/dashboard', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).render('404');
-  res.render('admin/dashboard', { bookings, inquiries });
+// Admin routes
+app.get('/admin', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login');
+  res.render('admin/dashboard', { bookings, inquiries, photos, user: req.session.user });
 });
 
+app.get('/admin/dashboard', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).render('404');
+  res.render('admin/dashboard', { bookings, inquiries, photos, user: req.session.user });
+});
+
+// Photo Management
+app.post('/admin/photo', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  const { title, category, description } = req.body;
+  const newPhoto = {
+    id: photos.length + 1,
+    title,
+    category,
+    description,
+    image: '/placeholder.svg?width=300&height=300',
+    createdAt: new Date()
+  };
+  photos.push(newPhoto);
+  res.json({ success: true, photo: newPhoto });
+});
+
+app.put('/admin/photo/:id', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  const photo = photos.find(p => p.id === parseInt(req.params.id));
+  if (photo) {
+    Object.assign(photo, req.body);
+  }
+  res.json({ success: true });
+});
+
+app.delete('/admin/photo/:id', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  const index = photos.findIndex(p => p.id === parseInt(req.params.id));
+  if (index > -1) {
+    photos.splice(index, 1);
+  }
+  res.json({ success: true });
+});
+
+// Booking Management
 app.put('/admin/booking/:id', (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
   const { status } = req.body;
@@ -162,11 +203,30 @@ app.put('/admin/booking/:id', (req, res) => {
   res.json({ success: true });
 });
 
+app.delete('/admin/booking/:id', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  const index = bookings.findIndex(b => b.id === parseInt(req.params.id));
+  if (index > -1) {
+    bookings.splice(index, 1);
+  }
+  res.json({ success: true });
+});
+
+// Inquiry Management
 app.put('/admin/inquiry/:id', (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
   const { status } = req.body;
   const inquiry = inquiries.find(i => i.id === parseInt(req.params.id));
   if (inquiry) inquiry.status = status;
+  res.json({ success: true });
+});
+
+app.delete('/admin/inquiry/:id', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  const index = inquiries.findIndex(i => i.id === parseInt(req.params.id));
+  if (index > -1) {
+    inquiries.splice(index, 1);
+  }
   res.json({ success: true });
 });
 
