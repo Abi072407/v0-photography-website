@@ -295,21 +295,26 @@
     </div>
   </div>
 
-      <!-- Photos Section -->
+      <!-- Featured Photos Section -->
       <div class="admin-section" id="photos-section">
-        <h2>Manage Photos</h2>
-        <button class="btn" onclick="openPhotoModal()">+ Upload New Photo</button>
-
+        <h2>Featured Photos for Clients</h2>
+        <p style="color: #666; margin-bottom: 1.5rem;">These photos appear on the home page and gallery for clients to view</p>
+        
         <% if (photos && photos.length > 0) { %>
           <div class="gallery-grid">
             <% photos.forEach(photo => { %>
-              <div class="gallery-card">
+              <div class="gallery-card" style="border: <%= photo.featured ? '3px solid var(--primary)' : '1px solid #ddd' %>;">
                 <img src="<%= photo.image || '/placeholder.svg?width=300&height=300' %>" alt="<%= photo.title %>">
                 <div class="gallery-overlay">
                   <h4><%= photo.title %></h4>
                   <p><%= photo.category %></p>
+                  <p style="font-size: 0.8rem; color: <%= photo.featured ? '#fff' : '#999' %>;">
+                    <%= photo.featured ? '⭐ Featured' : 'Not featured' %>
+                  </p>
                   <div>
-                    <button class="action-btn" onclick="editPhoto(<%= photo.id %>)">Edit</button>
+                    <button class="action-btn" onclick="toggleFeatured(<%= photo.id %>, <%= photo.featured ? 'false' : 'true' %>)">
+                      <%= photo.featured ? 'Unfeature' : 'Feature' %>
+                    </button>
                     <button class="action-btn delete" onclick="deletePhoto(<%= photo.id %>)">Delete</button>
                   </div>
                 </div>
@@ -317,8 +322,13 @@
             <% }); %>
           </div>
         <% } else { %>
-          <p style="margin-top: 2rem; text-align: center; color: #999;">No photos uploaded yet. Click "Upload New Photo" to get started!</p>
+          <p style="margin-top: 2rem; text-align: center; color: #999;">No photos yet. Add photos below.</p>
         <% } %>
+
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #ddd;">
+          <h3>Upload New Photo</h3>
+          <button class="btn" onclick="openPhotoModal()">+ Add Photo</button>
+        </div>
       </div>
 
       <!-- Bookings Section -->
@@ -558,6 +568,18 @@
     }
 
     // Photo Management
+    function toggleFeatured(id, featured) {
+      fetch(`/admin/photo/${id}/feature`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ featured })
+      }).then(res => {
+        if (res.ok) {
+          location.reload();
+        }
+      }).catch(err => alert('Error updating photo'));
+    }
+
     function editPhoto(id) {
       alert('Edit photo ID: ' + id);
     }

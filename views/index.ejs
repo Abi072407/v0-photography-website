@@ -20,24 +20,24 @@
   <h2 class="text-center mt-4">Featured Work</h2>
   
   <div class="gallery-grid">
-    <div class="photo-card" onclick="openModal('/placeholder.svg?height=400&width=400')">
-      <img src="/placeholder.svg?height=400&width=400" alt="Featured Photo 1">
-      <div class="photo-overlay">
-        <h3>Wedding Photography</h3>
+    <% if (typeof photos !== 'undefined' && photos && photos.length > 0) { %>
+      <% photos.filter(p => p.featured).forEach(photo => { %>
+        <div class="photo-card" onclick="openModal('<%= photo.image %>')">
+          <img src="<%= photo.image %>" alt="<%= photo.title %>">
+          <div class="photo-overlay">
+            <h3><%= photo.title %></h3>
+            <p><%= photo.category %></p>
+          </div>
+        </div>
+      <% }); %>
+    <% } else { %>
+      <div class="photo-card" onclick="openModal('/placeholder.svg?height=400&width=400')">
+        <img src="/placeholder.svg?height=400&width=400" alt="Featured Photo">
+        <div class="photo-overlay">
+          <h3>Coming Soon</h3>
+        </div>
       </div>
-    </div>
-    <div class="photo-card" onclick="openModal('/placeholder.svg?height=400&width=400')">
-      <img src="/placeholder.svg?height=400&width=400" alt="Featured Photo 2">
-      <div class="photo-overlay">
-        <h3>Portrait Session</h3>
-      </div>
-    </div>
-    <div class="photo-card" onclick="openModal('/placeholder.svg?height=400&width=400')">
-      <img src="/placeholder.svg?height=400&width=400" alt="Featured Photo 3">
-      <div class="photo-overlay">
-        <h3>Event Photography</h3>
-      </div>
-    </div>
+    <% } %>
   </div>
 
   <div class="text-center mt-4">

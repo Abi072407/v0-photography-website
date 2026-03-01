@@ -23,6 +23,11 @@ function verifyPassword(password, hash) {
 let users = [];
 let inquiries = [];
 let bookings = [];
+let photos = [
+  { id: 1, title: 'Wedding Collection', category: 'Wedding', description: 'Beautiful wedding moments', image: '/placeholder.svg?width=300&height=300', featured: true },
+  { id: 2, title: 'Portrait Series', category: 'Portrait', description: 'Professional portraits', image: '/placeholder.svg?width=300&height=300', featured: true },
+  { id: 3, title: 'Event Coverage', category: 'Event', description: 'Corporate and private events', image: '/placeholder.svg?width=300&height=300', featured: false }
+];
 
 // Middleware setup
 app.use(express.static(path.join(__dirname, 'public')));
@@ -52,11 +57,11 @@ app.use((req, res, next) => {
 
 // Routes
 app.get('/', (req, res) => {
-  res.render('index');
+  res.render('index', { photos });
 });
 
 app.get('/gallery', (req, res) => {
-  res.render('gallery');
+  res.render('gallery', { photos });
 });
 
 app.get('/inquiry', (req, res) => {
@@ -98,7 +103,7 @@ app.post('/login', (req, res) => {
   }
   
   req.session.user = { id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin, theme: user.theme };
-  res.redirect('/profile');
+  res.redirect(user.isAdmin ? '/admin' : '/profile');
 });
 
 app.get('/register', (req, res) => {
@@ -127,7 +132,7 @@ app.post('/register', (req, res) => {
   users.push(newUser);
   
   req.session.user = { id: newUser.id, name: newUser.name, email: newUser.email, isAdmin: false, theme: 'light' };
-  res.redirect('/profile');
+  res.render('login', { success: 'Account created! Please login.' });
 });
 
 app.get('/logout', (req, res) => {
@@ -185,6 +190,15 @@ app.put('/admin/photo/:id', (req, res) => {
   res.json({ success: true });
 });
 
+app.put('/admin/photo/:id/feature', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  const photo = photos.find(p => p.id === parseInt(req.params.id));
+  if (photo) {
+    photo.featured = req.body.featured;
+  }
+  res.json({ success: true });
+});
+
 app.delete('/admin/photo/:id', (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
   const index = photos.findIndex(p => p.id === parseInt(req.params.id));
@@ -228,6 +242,16 @@ app.delete('/admin/inquiry/:id', (req, res) => {
     inquiries.splice(index, 1);
   }
   res.json({ success: true });
+});
+
+// Debug endpoint
+app.get('/debug/data', (req, res) => {
+  res.json({
+    users: users.map(u => ({ id: u.id, name: u.name, email: u.email, isAdmin: u.isAdmin })),
+    photos: photos,
+    bookings: bookings,
+    inquiries: inquiries
+  });
 });
 
 // 404 handler
