@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Inquiries - Neverless Photography</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-container {
+      display: flex;
+      min-height: 100vh;
+      gap: 0;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+    .admin-sidebar {
+      background: linear-gradient(180deg, #0f0f0f 0%, #1a1a1a 100%);
+      color: white;
+      padding: 1.5rem 0;
+      width: 280px;
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+      position: sticky;
+      top: 0;
+    }
+    .admin-sidebar h3 {
+      padding: 0 2rem;
+      margin-bottom: 2rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .admin-sidebar a {
+      display: block;
+      padding: 1rem 2rem;
+      background: none;
+      border: none;
+      color: #ddd;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+      font-weight: 500;
+    }
+    .admin-sidebar a:hover {
+      background-color: rgba(255,255,255,0.1);
+      color: white;
+      border-left-color: var(--primary);
+      padding-left: calc(2rem - 3px);
+    }
+    .admin-sidebar a.active {
+      background: rgba(0,0,0,0.3);
+      color: white;
+      border-left-color: var(--primary);
+      padding-left: calc(2rem - 3px);
+    }
+    .admin-main {
+      flex: 1;
+      padding: 3rem;
+      overflow-y: auto;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    }
+    .admin-header h1 {
+      margin: 0;
+      font-size: 2rem;
+      background: linear-gradient(135deg, #000 0%, #444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+    }
+    .admin-section {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    }
+    .admin-section h2 {
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+    .inquiry-card {
+      background: #f9f9f9;
+      padding: 1.5rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--primary);
+    }
+    .inquiry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+    .inquiry-header h3 {
+      margin: 0;
+      color: #000;
+      font-size: 1.1rem;
+    }
+    .inquiry-meta {
+      display: flex;
+      gap: 2rem;
+      margin-bottom: 1rem;
+      color: #666;
+      font-size: 0.9rem;
+    }
+    .inquiry-meta strong {
+      color: #333;
+    }
+    .inquiry-message {
+      background: white;
+      padding: 1rem;
+      border-radius: 4px;
+      margin: 1rem 0;
+      line-height: 1.6;
+      color: #333;
+    }
+    .inquiry-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .action-btn {
+      padding: 0.5rem 1rem;
+      font-size: 0.9rem;
+      border-radius: 4px;
+      cursor: pointer;
+      border: none;
+      background-color: var(--primary);
+      color: white;
+      transition: background-color 0.2s;
+    }
+    .action-btn:hover {
+      background-color: #555;
+    }
+    .action-btn.delete {
+      background-color: #d32f2f;
+    }
+    .action-btn.delete:hover {
+      background-color: #b71c1c;
+    }
+    .status-new { color: #2196f3; font-weight: bold; }
+    .status-read { color: #ff9800; font-weight: bold; }
+    .status-replied { color: #4caf50; font-weight: bold; }
+    .empty-state {
+      margin-top: 2rem;
+      text-align: center;
+      color: #999;
+      padding: 2rem;
+    }
+    @media (max-width: 768px) {
+      .admin-container {
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+      }
+      .admin-main {
+        margin-left: 0;
+      }
+    }
+  </style>
+</head>
+<body id="body" class="<%= user && user.theme === 'dark' ? 'dark-mode' : '' %>">
+  <div class="admin-container">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+      <h3>Neverless Admin</h3>
+      <a href="/admin">Dashboard</a>
+      <a href="/admin/photos">Manage Photos</a>
+      <a href="/admin/bookings">Manage Bookings</a>
+      <a href="/admin/inquiries" class="active">Client Inquiries</a>
+      <a href="/admin/settings">Settings</a>
+      <a href="/logout" style="color: #ff6b6b; margin-top: 2rem;">Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="admin-main">
+      <div class="admin-header">
+        <h1>Client Inquiries</h1>
+        <span style="color: #666;">Total: <%= inquiries ? inquiries.length : 0 %> inquiries</span>
+      </div>
+
+      <div class="admin-section">
+        <% if (inquiries && inquiries.length > 0) { %>
+          <% inquiries.forEach(inquiry => { %>
+            <div class="inquiry-card">
+              <div class="inquiry-header">
+                <h3><%= inquiry.name %></h3>
+                <span class="status-<%= inquiry.status %>"><%= inquiry.status.toUpperCase() %></span>
+              </div>
+              <div class="inquiry-meta">
+                <div><strong>Email:</strong> <a href="mailto:<%= inquiry.email %>" style="color: var(--primary);">
+                  <%= inquiry.email %>
+                </a></div>
+                <div><strong>Date:</strong> <%= new Date(inquiry.createdAt).toLocaleDateString() %></div>
+                <div><strong>Subject:</strong> <%= inquiry.subject %></div>
+              </div>
+              <div class="inquiry-message">
+                <strong>Message:</strong><br><br>
+                <%= inquiry.message %>
+              </div>
+              <div class="inquiry-actions">
+                <select onchange="updateInquiryStatus(<%= inquiry.id %>, this.value)" style="padding: 0.5rem; border-radius: 4px; border: 1px solid #ddd; background-color: white;">
+                  <option value="new" <%= inquiry.status === 'new' ? 'selected' : '' %>>New</option>
+                  <option value="read" <%= inquiry.status === 'read' ? 'selected' : '' %>>Read</option>
+                  <option value="replied" <%= inquiry.status === 'replied' ? 'selected' : '' %>>Replied</option>
+                </select>
+                <button class="action-btn delete" onclick="deleteInquiry(<%= inquiry.id %>)">Delete</button>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <div class="empty-state">
+            <p>No inquiries yet.</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateInquiryStatus(id, status) {
+      fetch(`/admin/inquiry/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      }).then(res => res.json()).then(data => {
+        if (data.success) {
+          console.log('[v0] Inquiry status updated');
+          setTimeout(() => location.reload(), 300);
+        } else {
+          alert('Error: ' + (data.error || 'Failed to update'));
+        }
+      }).catch(err => {
+        console.log('[v0] Status update error:', err);
+        alert('Error updating status');
+      });
+    }
+
+    function deleteInquiry(id) {
+      if (confirm('Are you sure you want to delete this inquiry?')) {
+        fetch(`/admin/inquiry/${id}`, { method: 'DELETE' })
+          .then(res => res.json()).then(data => {
+            if (data.success) {
+              console.log('[v0] Inquiry deleted');
+              setTimeout(() => location.reload(), 300);
+            } else {
+              alert('Error: ' + (data.error || 'Failed to delete'));
+            }
+          }).catch(err => {
+            console.log('[v0] Delete error:', err);
+            alert('Error deleting inquiry');
+          });
+      }
+    }
+  </script>
+</body>
+</html>
