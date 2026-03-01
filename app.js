@@ -165,6 +165,21 @@ app.get('/admin/dashboard', (req, res) => {
   res.render('admin/dashboard', { bookings, inquiries, photos, user: req.session.user });
 });
 
+app.get('/admin/photos', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login');
+  res.render('admin/photos', { photos, user: req.session.user });
+});
+
+app.get('/admin/bookings', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login');
+  res.render('admin/bookings', { bookings, user: req.session.user });
+});
+
+app.get('/admin/inquiries', (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login');
+  res.render('admin/inquiries', { inquiries, user: req.session.user });
+});
+
 // Photo Management
 app.post('/admin/photo', (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });

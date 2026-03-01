@@ -28,7 +28,7 @@
       border-bottom: 1px solid #333;
       padding-bottom: 1rem;
     }
-    .admin-sidebar a, .admin-sidebar button {
+    .admin-sidebar a {
       display: block;
       width: 100%;
       padding: 1rem 2rem;
@@ -41,7 +41,7 @@
       font-size: 1rem;
       text-decoration: none;
     }
-    .admin-sidebar a:hover, .admin-sidebar button:hover {
+    .admin-sidebar a:hover {
       background-color: #333;
     }
     .admin-sidebar a.active {
@@ -58,174 +58,57 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 2rem;
+      margin-bottom: 3rem;
       background: white;
-      padding: 1.5rem;
+      padding: 2rem;
       border-radius: 8px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .admin-header h1 {
+      margin: 0;
+      font-size: 2.5rem;
     }
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2rem;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
     }
     .stat-card {
       background: white;
-      padding: 1.5rem;
+      padding: 2rem;
       border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
       text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
     }
-    .stat-card h3 {
-      font-size: 2.5rem;
-      margin-bottom: 0.5rem;
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .stat-card h2 {
+      font-size: 3.5rem;
+      margin: 0 0 1rem 0;
       color: var(--primary);
     }
     .stat-card p {
       color: #666;
-      font-weight: 500;
-    }
-    .admin-section {
-      background: white;
-      padding: 2rem;
-      border-radius: 8px;
-      margin-bottom: 2rem;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    .admin-section h2 {
-      margin-bottom: 1.5rem;
-      color: var(--primary);
-      border-bottom: 2px solid var(--accent);
-      padding-bottom: 1rem;
-    }
-    .admin-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 1rem;
-    }
-    .admin-table th {
-      background-color: #f9f9f9;
-      padding: 1rem;
-      text-align: left;
       font-weight: 600;
-      border-bottom: 2px solid #ddd;
+      font-size: 1.1rem;
+      margin: 0;
     }
-    .admin-table td {
-      padding: 1rem;
-      border-bottom: 1px solid #eee;
-    }
-    .admin-table tbody tr:hover {
-      background-color: #f9f9f9;
-    }
-    .action-btn {
-      padding: 0.5rem 1rem;
-      margin-right: 0.5rem;
-      font-size: 0.9rem;
-      border-radius: 4px;
-      cursor: pointer;
-      border: none;
+    .stat-card a {
+      display: inline-block;
+      margin-top: 1.5rem;
+      padding: 0.75rem 1.5rem;
       background-color: var(--primary);
       color: white;
+      border-radius: 4px;
+      text-decoration: none;
       transition: background-color 0.2s;
     }
-    .action-btn:hover {
+    .stat-card a:hover {
       background-color: #555;
-    }
-    .action-btn.delete {
-      background-color: #d32f2f;
-    }
-    .action-btn.delete:hover {
-      background-color: #b71c1c;
-    }
-    .modal {
-      display: none;
-      position: fixed;
-      z-index: 1000;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0,0,0,0.5);
-    }
-    .modal.active {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal-content {
-      background-color: white;
-      padding: 2rem;
-      border-radius: 8px;
-      width: 90%;
-      max-width: 500px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-    }
-    .modal-header h2 {
-      margin: 0;
-    }
-    .close-modal {
-      font-size: 2rem;
-      cursor: pointer;
-      color: #999;
-    }
-    .close-modal:hover {
-      color: #000;
-    }
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 1.5rem;
-      margin-top: 1.5rem;
-    }
-    .gallery-card {
-      position: relative;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-      transition: transform 0.2s;
-    }
-    .gallery-card:hover {
-      transform: translateY(-5px);
-    }
-    .gallery-card img {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-      display: block;
-    }
-    .gallery-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0,0,0,0.7);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      gap: 1rem;
-    }
-    .gallery-card:hover .gallery-overlay {
-      opacity: 1;
-    }
-    .gallery-overlay h4 {
-      color: white;
-      margin: 0;
-    }
-    .gallery-overlay p {
-      color: #ddd;
-      font-size: 0.9rem;
-      margin: 0;
     }
     @media (max-width: 768px) {
       .admin-container {
@@ -242,6 +125,13 @@
       .stats-grid {
         grid-template-columns: 1fr;
       }
+      .admin-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      .admin-header h1 {
+        font-size: 1.8rem;
+      }
     }
   </style>
 </head>
@@ -251,358 +141,43 @@
     <div class="admin-sidebar">
       <h3>Neverless Admin</h3>
       <a href="/admin" class="active">Dashboard</a>
-      <a href="#photos-section">Manage Photos</a>
-      <a href="#bookings-section">Manage Bookings</a>
-      <a href="#inquiries-section">Client Inquiries</a>
+      <a href="/admin/photos">Manage Photos</a>
+      <a href="/admin/bookings">Manage Bookings</a>
+      <a href="/admin/inquiries">Client Inquiries</a>
       <a href="/logout" style="color: #ff6b6b; margin-top: 2rem;">Logout</a>
     </div>
 
     <!-- Main Content -->
     <div class="admin-main">
       <div class="admin-header">
-        <h1>Admin Dashboard</h1>
-        <span style="color: #666;">Welcome, <%= user ? user.name : 'Admin' %>!</span>
+        <div>
+          <h1>Welcome!</h1>
+          <p style="margin: 0.5rem 0 0 0; color: #666; font-size: 1.1rem;"><%= user ? user.name : 'Admin' %></p>
+        </div>
       </div>
 
       <!-- Stats -->
       <div class="stats-grid">
         <div class="stat-card">
-          <h3><%= bookings ? bookings.length : 0 %></h3>
+          <h2><%= bookings ? bookings.length : 0 %></h2>
           <p>Booking Requests</p>
+          <a href="/admin/bookings">View & Manage</a>
         </div>
-        <div class="stat-card">
-          <h3><%= inquiries ? inquiries.length : 0 %></h3>
-          <p>Inquiries</p>
-        </div>
-        <div class="stat-card">
-          <h3><%= photos ? photos.length : 0 %></h3>
-          <p>Photos</p>
-        </div>
-      </div>
-
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin: 2rem 0;">
-    <div style="background-color: var(--accent); padding: 2rem; border-radius: 8px; text-align: center;">
-      <h3><%= bookings ? bookings.length : 0 %></h3>
-      <p>Booking Requests</p>
-    </div>
-    <div style="background-color: var(--accent); padding: 2rem; border-radius: 8px; text-align: center;">
-      <h3><%= inquiries ? inquiries.length : 0 %></h3>
-      <p>Inquiries</p>
-    </div>
-    <div style="background-color: var(--accent); padding: 2rem; border-radius: 8px; text-align: center;">
-      <h3><%= photos ? photos.length : 0 %></h3>
-      <p>Photos</p>
-    </div>
-  </div>
-
-      <!-- Featured Photos Section -->
-      <div class="admin-section" id="photos-section">
-        <h2>Featured Photos for Clients</h2>
-        <p style="color: #666; margin-bottom: 1.5rem;">These photos appear on the home page and gallery for clients to view</p>
         
-        <% if (photos && photos.length > 0) { %>
-          <div class="gallery-grid">
-            <% photos.forEach(photo => { %>
-              <div class="gallery-card" style="border: <%= photo.featured ? '3px solid var(--primary)' : '1px solid #ddd' %>;">
-                <img src="<%= photo.image || '/placeholder.svg?width=300&height=300' %>" alt="<%= photo.title %>">
-                <div class="gallery-overlay">
-                  <h4><%= photo.title %></h4>
-                  <p><%= photo.category %></p>
-                  <p style="font-size: 0.8rem; color: <%= photo.featured ? '#fff' : '#999' %>;">
-                    <%= photo.featured ? '⭐ Featured' : 'Not featured' %>
-                  </p>
-                  <div>
-                    <button class="action-btn" onclick="toggleFeatured(<%= photo.id %>, <%= photo.featured ? 'false' : 'true' %>)">
-                      <%= photo.featured ? 'Unfeature' : 'Feature' %>
-                    </button>
-                    <button class="action-btn delete" onclick="deletePhoto(<%= photo.id %>)">Delete</button>
-                  </div>
-                </div>
-              </div>
-            <% }); %>
-          </div>
-        <% } else { %>
-          <p style="margin-top: 2rem; text-align: center; color: #999;">No photos yet. Add photos below.</p>
-        <% } %>
-
-        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #ddd;">
-          <h3>Upload New Photo</h3>
-          <button class="btn" onclick="openPhotoModal()">+ Add Photo</button>
+        <div class="stat-card">
+          <h2><%= inquiries ? inquiries.length : 0 %></h2>
+          <p>Client Inquiries</p>
+          <a href="/admin/inquiries">View & Manage</a>
+        </div>
+        
+        <div class="stat-card">
+          <h2><%= photos ? photos.length : 0 %></h2>
+          <p>Featured Photos</p>
+          <a href="/admin/photos">View & Manage</a>
         </div>
       </div>
-
-      <!-- Bookings Section -->
-      <div class="admin-section" id="bookings-section">
-        <h2>Manage Bookings</h2>
-        <% if (bookings && bookings.length > 0) { %>
-          <div style="overflow-x: auto;">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Event Type</th>
-                  <th>Date</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <% bookings.forEach(booking => { %>
-                  <tr>
-                    <td><strong><%= booking.name %></strong></td>
-                    <td><%= booking.email %></td>
-                    <td><%= booking.type || booking.event_type || 'N/A' %></td>
-                    <td><%= new Date(booking.date || booking.event_date).toLocaleDateString() %></td>
-                    <td>
-                      <select onchange="updateBookingStatus(<%= booking.id %>, this.value)" style="padding: 0.5rem; border-radius: 4px; border: 1px solid #ddd;">
-                        <option value="pending" <%= booking.status === 'pending' ? 'selected' : '' %>>Pending</option>
-                        <option value="approved" <%= booking.status === 'approved' ? 'selected' : '' %>>Approved</option>
-                        <option value="rejected" <%= booking.status === 'rejected' ? 'selected' : '' %>>Rejected</option>
-                      </select>
-                    </td>
-                    <td>
-                      <button class="action-btn" onclick="viewBooking(<%= booking.id %>)">View</button>
-                      <button class="action-btn delete" onclick="deleteBooking(<%= booking.id %>)">Delete</button>
-                    </td>
-                  </tr>
-                <% }); %>
-              </tbody>
-            </table>
-          </div>
-        <% } else { %>
-          <p style="margin-top: 2rem; text-align: center; color: #999;">No booking requests yet.</p>
-        <% } %>
-      </div>
-
-      <!-- Inquiries Section -->
-      <div class="admin-section" id="inquiries-section">
-        <h2>Client Inquiries</h2>
-        <% if (inquiries && inquiries.length > 0) { %>
-          <div style="overflow-x: auto;">
-            <table class="admin-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Subject</th>
-                  <th>Message</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                <% inquiries.forEach(inquiry => { %>
-                  <tr>
-                    <td><strong><%= inquiry.name %></strong></td>
-                    <td><%= inquiry.email %></td>
-                    <td><%= inquiry.subject %></td>
-                    <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis;">
-                      <%= inquiry.message %>
-                    </td>
-                    <td>
-                      <select onchange="updateInquiryStatus(<%= inquiry.id %>, this.value)" style="padding: 0.5rem; border-radius: 4px; border: 1px solid #ddd;">
-                        <option value="new" <%= inquiry.status === 'new' ? 'selected' : '' %>>New</option>
-                        <option value="read" <%= inquiry.status === 'read' ? 'selected' : '' %>>Read</option>
-                        <option value="replied" <%= inquiry.status === 'replied' ? 'selected' : '' %>>Replied</option>
-                      </select>
-                    </td>
-                    <td>
-                      <button class="action-btn" onclick="viewInquiry(<%= inquiry.id %>)">View</button>
-                      <button class="action-btn delete" onclick="deleteInquiry(<%= inquiry.id %>)">Delete</button>
-                    </td>
-                  </tr>
-                <% }); %>
-              </tbody>
-            </table>
-          </div>
-        <% } else { %>
-          <p style="margin-top: 2rem; text-align: center; color: #999;">No inquiries yet.</p>
-        <% } %>
-      </div>
-
     </div>
   </div>
-
-  <!-- Photo Modal -->
-  <div id="photoModal" class="modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>Upload New Photo</h2>
-        <span class="close-modal" onclick="closePhotoModal()">&times;</span>
-      </div>
-      <form id="photoForm" onsubmit="handlePhotoUpload(event)">
-        <div class="form-group">
-          <label for="photoTitle">Photo Title *</label>
-          <input type="text" id="photoTitle" name="title" required>
-        </div>
-        <div class="form-group">
-          <label for="photoCategory">Category *</label>
-          <select id="photoCategory" name="category" required>
-            <option value="">Select category</option>
-            <option value="Wedding">Wedding</option>
-            <option value="Portrait">Portrait</option>
-            <option value="Event">Event</option>
-            <option value="Birthday">Birthday</option>
-            <option value="Corporate">Corporate</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="photoDescription">Description</label>
-          <textarea id="photoDescription" name="description" style="height: 100px;"></textarea>
-        </div>
-        <div class="form-group">
-          <label for="photoFile">Photo File *</label>
-          <input type="file" id="photoFile" name="photo" accept="image/*" required>
-        </div>
-        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-          <button type="button" class="btn" style="background-color: #999;" onclick="closePhotoModal()">Cancel</button>
-          <button type="submit" class="btn">Upload Photo</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    // Sidebar navigation
-    document.querySelectorAll('.admin-sidebar a').forEach(link => {
-      link.addEventListener('click', function(e) {
-        if (this.href.includes('#')) {
-          e.preventDefault();
-          document.querySelectorAll('.admin-sidebar a').forEach(l => l.classList.remove('active'));
-          this.classList.add('active');
-          const sectionId = this.href.split('#')[1];
-          document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
-        }
-      });
-    });
-
-    // Photo Modal
-    function openPhotoModal() {
-      document.getElementById('photoModal').classList.add('active');
-    }
-
-    function closePhotoModal() {
-      document.getElementById('photoModal').classList.remove('active');
-      document.getElementById('photoForm').reset();
-    }
-
-    function handlePhotoUpload(e) {
-      e.preventDefault();
-      const formData = new FormData(document.getElementById('photoForm'));
-      const title = formData.get('title');
-      const category = formData.get('category');
-      const description = formData.get('description');
-      
-      // In-memory storage for demo
-      const newPhoto = {
-        id: Math.random(),
-        title,
-        category,
-        description,
-        image: '/placeholder.svg?width=300&height=300'
-      };
-      
-      // For real implementation with file upload, use proper multipart handling
-      alert('Photo uploaded: ' + title);
-      closePhotoModal();
-      location.reload();
-    }
-
-    // Booking Management
-    function updateBookingStatus(id, status) {
-      fetch(`/admin/booking/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status })
-      }).then(res => {
-        if (res.ok) {
-          alert('Booking status updated');
-          location.reload();
-        }
-      }).catch(err => alert('Error updating status'));
-    }
-
-    function deleteBooking(id) {
-      if (confirm('Are you sure you want to delete this booking?')) {
-        fetch(`/admin/booking/${id}`, { method: 'DELETE' })
-          .then(res => {
-            if (res.ok) {
-              location.reload();
-            }
-          });
-      }
-    }
-
-    function viewBooking(id) {
-      alert('Booking details for ID: ' + id);
-    }
-
-    // Inquiry Management
-    function updateInquiryStatus(id, status) {
-      fetch(`/admin/inquiry/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status })
-      }).then(res => {
-        if (res.ok) {
-          alert('Inquiry status updated');
-          location.reload();
-        }
-      }).catch(err => alert('Error updating status'));
-    }
-
-    function deleteInquiry(id) {
-      if (confirm('Are you sure you want to delete this inquiry?')) {
-        fetch(`/admin/inquiry/${id}`, { method: 'DELETE' })
-          .then(res => {
-            if (res.ok) {
-              location.reload();
-            }
-          });
-      }
-    }
-
-    function viewInquiry(id) {
-      alert('Inquiry details for ID: ' + id);
-    }
-
-    // Photo Management
-    function toggleFeatured(id, featured) {
-      fetch(`/admin/photo/${id}/feature`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ featured })
-      }).then(res => {
-        if (res.ok) {
-          location.reload();
-        }
-      }).catch(err => alert('Error updating photo'));
-    }
-
-    function editPhoto(id) {
-      alert('Edit photo ID: ' + id);
-    }
-
-    function deletePhoto(id) {
-      if (confirm('Are you sure you want to delete this photo?')) {
-        fetch(`/admin/photo/${id}`, { method: 'DELETE' })
-          .then(res => {
-            if (res.ok) {
-              location.reload();
-            }
-          });
-      }
-    }
-
-    // Close modal when clicking outside
-    window.onclick = function(event) {
-      const modal = document.getElementById('photoModal');
-      if (event.target === modal) {
-        modal.classList.remove('active');
-      }
-    }
-  </script>
 
   <script>
     function toggleTheme() {
