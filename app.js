@@ -363,26 +363,46 @@ app.post('/admin/photo', upload.single('photo'), async (req, res) => {
   
   try {
     const { title, category, description } = req.body;
+    
+    // Validate required fields
+    if (!title || !category) {
+      return res.status(400).json({ error: 'Title and category are required' });
+    }
+    
     const imageUrl = req.file ? `/uploads/${req.file.filename}` : '/placeholder.svg?width=300&height=300';
     
     if (dbConnected) {
       const conn = await pool.getConnection();
       await conn.execute(
         'INSERT INTO gallery_photos (title, category, description, image, featured, uploaded_by) VALUES (?, ?, ?, ?, ?, ?)',
-        [title, category, description, imageUrl, false, req.session.user.id]
+        [title, category, description || '', imageUrl, 0, req.session.user.id]
       );
       const [result] = await conn.execute('SELECT LAST_INSERT_ID() as id');
       conn.release();
       return res.json({ success: true, photo: { id: result[0].id, title, category, description, image: imageUrl, featured: false } });
     } else {
-      const newPhoto = { id: photos.length + 1, title, category, description, image: imageUrl, featured: false };
+      const newPhoto = { id: photos.length + 1, title, category, description: description || '', image: imageUrl, featured: false };
       photos.push(newPhoto);
       return res.json({ success: true, photo: newPhoto });
     }
   } catch (err) {
     console.log('[v0] Error uploading photo:', err);
-    res.status(500).json({ error: 'Failed to upload photo' });
+    res.status(500).json({ error: 'Failed to upload photo: ' + err.message });
   }
+});
+
+// Multer error handling middleware
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({ error: 'File too large. Max 10MB allowed.' });
+    }
+    return res.status(400).json({ error: 'File upload error: ' + err.message });
+  } else if (err) {
+    console.log('[v0] Upload middleware error:', err);
+    return res.status(400).json({ error: err.message });
+  }
+  next();
 });
 
 app.put('/admin/photo/:id', (req, res) => {
@@ -644,19 +664,46 @@ const PORT = process.env.PORT || 3000;
 
 function initServer() {
   try {
-    // Initialize admin user
-    users.push({
-      id: 1,
-      name: 'Admin User',
-      email: 'admin@photography.com',
-      passwordHash: hashPassword('admin123'),
-      isAdmin: true,
-      theme: 'light'
-    });
+    // Initialize admin user only if not already exists
+    if (!users.find(u => u.email === 'admin@photography.com')) {
+      users.push({
+        id: 1,
+        name: 'Admin User',
+        email: 'admin@photography.com',
+        passwordHash: hashPassword('admin123'),
+        isAdmin: true,
+        theme: 'light'
+      });
+    }
 
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`[v0] Server running on http://localhost:${PORT}`);
       console.log(`[v0] Demo Credentials: admin@photography.com / admin123`);
+    });
+
+    // Handle port already in use
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`[v0] ERROR: Port ${PORT} is already in use!`);
+        console.error('[v0] Solutions:');
+        console.error(`1. Kill process using port ${PORT}:`);
+        console.error(`   Windows: netstat -ano | findstr :${PORT}  then  taskkill /PID <PID> /F`);
+        console.error(`   Mac/Linux: lsof -i :${PORT}  then  kill -9 <PID>`);
+        console.error(`2. Use a different port: PORT=3001 npm run dev`);
+        process.exit(1);
+      } else {
+        console.error('[v0] Server error:', err);
+        process.exit(1);
+      }
+    });
+
+    // Graceful shutdown
+    process.on('SIGINT', () => {
+      console.log('[v0] Shutting down gracefully...');
+      server.close(() => {
+        console.log('[v0] Server closed');
+        process.exit(0);
+      });
     });
   } catch (err) {
     console.error('[v0] Initialization error:', err);

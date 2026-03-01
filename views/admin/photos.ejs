@@ -376,10 +376,9 @@
 
     function handlePhotoUpload(e) {
       e.preventDefault();
-      const formData = new FormData(document.getElementById('photoForm'));
-      const title = formData.get('title');
-      const category = formData.get('category');
-      const description = formData.get('description');
+      const title = document.getElementById('photoTitle').value;
+      const category = document.getElementById('photoCategory').value;
+      const description = document.getElementById('photoDescription').value;
       const photoFile = document.getElementById('photoFile').files[0];
       
       if (!photoFile) {
@@ -387,28 +386,28 @@
         return;
       }
       
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const imageData = e.target.result;
-        
-        fetch('/admin/photo', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title, category, description, imageData })
-        }).then(res => res.json()).then(data => {
-          if (data.success) {
-            console.log('[v0] Photo uploaded successfully');
-            closePhotoModal();
-            setTimeout(() => location.reload(), 500);
-          } else {
-            alert('Error: ' + (data.error || 'Failed to upload'));
-          }
-        }).catch(err => {
-          console.log('[v0] Upload error:', err);
-          alert('Error uploading photo: ' + err.message);
-        });
-      };
-      reader.readAsDataURL(photoFile);
+      // Create FormData for multipart upload
+      const uploadData = new FormData();
+      uploadData.append('title', title);
+      uploadData.append('category', category);
+      uploadData.append('description', description);
+      uploadData.append('photo', photoFile);
+      
+      fetch('/admin/photo', {
+        method: 'POST',
+        body: uploadData
+      }).then(res => res.json()).then(data => {
+        if (data.success) {
+          console.log('[v0] Photo uploaded successfully');
+          closePhotoModal();
+          setTimeout(() => location.reload(), 500);
+        } else {
+          alert('Error: ' + (data.error || 'Failed to upload'));
+        }
+      }).catch(err => {
+        console.log('[v0] Upload error:', err);
+        alert('Error uploading photo: ' + err.message);
+      });
     }
 
     function toggleFeatured(id, featured) {
