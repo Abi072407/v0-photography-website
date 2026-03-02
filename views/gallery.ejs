@@ -14,11 +14,11 @@
       <h1 class="text-center mt-4">Gallery</h1>
 
   <div class="filters">
-    <a href="/gallery" class="active">All</a>
-    <a href="/gallery">Wedding</a>
-    <a href="/gallery">Portrait</a>
-    <a href="/gallery">Events</a>
-    <a href="/gallery">Commercial</a>
+    <a href="/gallery" class="<%= !category ? 'active' : '' %>">All</a>
+    <a href="/gallery?category=Wedding" class="<%= category === 'Wedding' ? 'active' : '' %>">Wedding</a>
+    <a href="/gallery?category=Portrait" class="<%= category === 'Portrait' ? 'active' : '' %>">Portrait</a>
+    <a href="/gallery?category=Events" class="<%= category === 'Events' ? 'active' : '' %>">Events</a>
+    <a href="/gallery?category=Commercial" class="<%= category === 'Commercial' ? 'active' : '' %>">Commercial</a>
   </div>
 
   <div class="gallery-grid">

@@ -48,7 +48,13 @@
     </div>
   </form>
 
-  <div style="margin-top: 4rem; padding: 2rem; background-color: var(--accent); border-radius: 8px;">
+  <div style="margin-top: 2rem; text-align: center;">
+    <% if (user) { %>
+      <a href="/profile" class="btn" style="text-decoration: none; display: inline-block; padding: 0.75rem 1.5rem;">Back to Profile</a>
+    <% } %>
+  </div>
+
+  <div style="margin-top: 3rem; padding: 2rem; background-color: var(--accent); border-radius: 8px;">
     <h3>Contact Information</h3>
     <p><strong>Email:</strong> hello@neverless.com</p>
     <p><strong>Phone:</strong> +1 (555) 123-4567</p>

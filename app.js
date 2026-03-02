@@ -133,25 +133,33 @@ app.get('/', async (req, res) => {
 
 app.get('/gallery', async (req, res) => {
   try {
-    let photoList = photos; // fallback to in-memory
+    const category = req.query.category;
+    let photoList = category ? photos.filter(p => p.category === category) : photos;
     
     // Fetch from database if connected
     if (dbConnected) {
       const conn = await pool.getConnection();
-      const [rows] = await conn.execute('SELECT id, title, description, category, image, featured FROM gallery_photos ORDER BY created_at DESC');
+      let query = 'SELECT id, title, description, category, image, featured FROM gallery_photos';
+      if (category) {
+        query += ' WHERE category = ?';
+        const [rows] = await conn.execute(query, [category]);
+        photoList = rows;
+      } else {
+        const [rows] = await conn.execute(query + ' ORDER BY created_at DESC');
+        photoList = rows;
+      }
       conn.release();
-      photoList = rows;
     }
     
-    res.render('gallery', { photos: photoList, user: req.session.user });
+    res.render('gallery', { photos: photoList, category: category, user: req.session.user });
   } catch (err) {
     console.log('[v0] Error loading gallery:', err);
-    res.render('gallery', { photos: photos, user: req.session.user });
+    res.render('gallery', { photos: photos, category: null, user: req.session.user });
   }
 });
 
 app.get('/inquiry', (req, res) => {
-  res.render('inquiry');
+  res.render('inquiry', { user: req.session.user });
 });
 
 app.post('/inquiry', async (req, res) => {
@@ -167,15 +175,15 @@ app.post('/inquiry', async (req, res) => {
       const inquiry = { id: inquiries.length + 1, name: req.body.name, email: req.body.email, subject: req.body.subject, message: req.body.message, status: 'new' };
       inquiries.push(inquiry);
     }
-    res.render('inquiry', { success: 'Thank you! We will get back to you soon.' });
+    res.render('inquiry', { success: 'Thank you! We will get back to you soon.', user: req.session.user });
   } catch (err) {
     console.log('[v0] Inquiry error:', err);
-    res.render('inquiry', { error: 'Failed to submit inquiry' });
+    res.render('inquiry', { error: 'Failed to submit inquiry', user: req.session.user });
   }
 });
 
 app.get('/booking', (req, res) => {
-  res.render('booking');
+  res.render('booking', { user: req.session.user });
 });
 
 app.post('/booking', async (req, res) => {
@@ -183,18 +191,18 @@ app.post('/booking', async (req, res) => {
     if (dbConnected) {
       const conn = await pool.getConnection();
       await conn.execute(
-        'INSERT INTO bookings (name, email, event_date, event_type, status) VALUES (?, ?, ?, ?, ?)',
-        [req.body.name, req.body.email, req.body.eventDate, req.body.eventType, 'pending']
+        'INSERT INTO bookings (name, email, event_date, event_type, location, status) VALUES (?, ?, ?, ?, ?, ?)',
+        [req.body.name, req.body.email, req.body.eventDate, req.body.eventType, req.body.location || '', 'pending']
       );
       conn.release();
     } else {
-      const booking = { id: bookings.length + 1, name: req.body.name, email: req.body.email, date: req.body.eventDate, type: req.body.eventType, status: 'pending' };
+      const booking = { id: bookings.length + 1, name: req.body.name, email: req.body.email, event_date: req.body.eventDate, event_type: req.body.eventType, location: req.body.location || '', status: 'pending' };
       bookings.push(booking);
     }
-    res.render('booking', { success: 'Booking request submitted successfully!' });
+    res.render('booking', { success: 'Booking request submitted successfully!', user: req.session.user });
   } catch (err) {
     console.log('[v0] Booking error:', err);
-    res.render('booking', { error: 'Failed to submit booking' });
+    res.render('booking', { error: 'Failed to submit booking', user: req.session.user });
   }
 });
 
