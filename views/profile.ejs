@@ -5,67 +5,276 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My Profile - Neverless Photography</title>
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .profile-container { max-width: 1000px; margin: 0 auto; padding: 3rem 2rem; }
+    .profile-header { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .profile-header h1 { 
+      font-size: 2.5rem; 
+      font-weight: 700;
+      margin: 0;
+    }
+    .profile-section {
+      background: var(--accent);
+      padding: 2.5rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    body.dark-mode .profile-section {
+      background: #1e293b;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .profile-section h2 {
+      font-size: 1.5rem;
+      margin: 0 0 2rem 0;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+      color: var(--text-dark);
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 1rem;
+    }
+    .info-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .info-label {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.7;
+    }
+    .info-value {
+      color: var(--text-dark);
+      font-size: 1.1rem;
+    }
+    .bookings-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5rem;
+    }
+    .bookings-table th {
+      background: var(--bg-hover);
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border);
+      color: var(--text-dark);
+    }
+    .bookings-table td {
+      padding: 1.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-dark);
+    }
+    .bookings-table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .status-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    body.dark-mode .status-pending {
+      background: #78350f;
+      color: #fcd34d;
+    }
+    .status-approved {
+      background: #d1fae5;
+      color: #065f46;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    body.dark-mode .status-approved {
+      background: #064e3b;
+      color: #a7f3d0;
+    }
+    .status-rejected {
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+    body.dark-mode .status-rejected {
+      background: #7f1d1d;
+      color: #fca5a5;
+    }
+    .checkmark {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      background: #4caf50;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 20px;
+      color: white;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: #999;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .btn-primary {
+      flex: 1;
+      padding: 0.9rem 1.5rem;
+      background: #1a1a1a;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+    body.dark-mode .btn-primary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    body.dark-mode .btn-danger {
+      background: #dc2626;
+    }
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+    @media (max-width: 768px) {
+      .profile-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+      .profile-header h1 {
+        font-size: 1.8rem;
+      }
+      .bookings-table {
+        font-size: 0.9rem;
+      }
+      .bookings-table th, .bookings-table td {
+        padding: 0.75rem;
+      }
+    }
+  </style>
 </head>
 <body id="body" class="<%= user && user.theme === 'dark' ? 'dark-mode' : '' %>">
   <%- include('partials/navbar') %>
   
   <main>
-    <div class="container">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
-        <h1>My Profile</h1>
-    <button class="btn" onclick="toggleTheme()">
-      Toggle Dark Mode
-    </button>
-  </div>
-
-  <div style="max-width: 600px; background-color: var(--accent); padding: 2rem; border-radius: 8px; margin: 2rem 0;">
-    <h2>Account Information</h2>
-    <div style="margin-top: 1rem;">
-      <p><strong>Name:</strong> <%= user.name %></p>
-      <p><strong>Email:</strong> <%= user.email %></p>
-      <p><strong>Member Since:</strong> <%= new Date(user.created_at).toLocaleDateString() %></p>
-      <p><strong>Current Theme:</strong> <%= user.theme || 'light' %></p>
-    </div>
-  </div>
-
-  <div style="background-color: var(--accent); padding: 2rem; border-radius: 8px;">
-    <h2>My Bookings</h2>
-    
-    <% if (bookings && bookings.length > 0) { %>
-      <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
-          <thead>
-            <tr style="border-bottom: 2px solid var(--border);">
-              <th style="padding: 1rem; text-align: left;">Event Type</th>
-              <th style="padding: 1rem; text-align: left;">Date</th>
-              <th style="padding: 1rem; text-align: left;">Location</th>
-              <th style="padding: 1rem; text-align: left;">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% bookings.forEach(booking => { %>
-              <tr style="border-bottom: 1px solid var(--border);">
-                <td style="padding: 1rem;"><%= booking.event_type %></td>
-                <td style="padding: 1rem;"><%= new Date(booking.event_date).toLocaleDateString() %></td>
-                <td style="padding: 1rem;"><%= booking.location || 'N/A' %></td>
-                <td style="padding: 1rem;">
-                  <span style="padding: 0.25rem 0.75rem; border-radius: 4px; background-color: <%= booking.status === 'confirmed' ? '#c8e6c9' : booking.status === 'cancelled' ? '#ffcdd2' : '#fff9c4' %>;">
-                    <%= booking.status %>
-                  </span>
-                </td>
-              </tr>
-            <% }); %>
-          </tbody>
-        </table>
+    <div class="profile-container">
+      <div class="profile-header">
+        <div>
+          <h1>My Profile</h1>
+          <p style="color: #888; margin: 0.5rem 0 0 0;">Manage your bookings and inquiries</p>
+        </div>
+        <button class="btn-primary" onclick="toggleTheme()" style="width: auto; padding: 0.75rem 1.5rem; font-size: 0.9rem;">
+          <% if (user && user.theme === 'dark') { %>☀️ Light Mode<% } else { %>🌙 Dark Mode<% } %>
+        </button>
       </div>
-    <% } else { %>
-      <p>You haven't made any bookings yet. <a href="/booking">Book a session now!</a></p>
-    <% } %>
-  </div>
 
-    <div style="margin-top: 2rem; text-align: center;">
-      <a href="/logout" class="btn btn-secondary">Logout</a>
-    </div>
+      <!-- Account Information -->
+      <div class="profile-section">
+        <h2>Account Information</h2>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Name</span>
+            <span class="info-value"><%= user.name %></span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Email</span>
+            <span class="info-value"><%= user.email %></span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Member Since</span>
+            <span class="info-value"><%= new Date(user.created_at).toLocaleDateString() %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Bookings -->
+      <div class="profile-section">
+        <h2>My Bookings</h2>
+        <% if (bookings && bookings.length > 0) { %>
+          <div style="overflow-x: auto;">
+            <table class="bookings-table">
+              <thead>
+                <tr>
+                  <th>Event Type</th>
+                  <th>Date</th>
+                  <th>Location</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% bookings.forEach(booking => { %>
+                  <tr>
+                    <td><strong><%= booking.event_type || booking.type || 'N/A' %></strong></td>
+                    <td><%= new Date(booking.event_date || booking.date).toLocaleDateString() %></td>
+                    <td><%= booking.location || 'N/A' %></td>
+                    <td>
+                      <span class="status-badge status-<%= booking.status %>">
+                        <% if (booking.status === 'approved') { %>
+                          <span class="checkmark">✓</span>
+                          Approved
+                        <% } else if (booking.status === 'rejected') { %>
+                          ✗ Rejected
+                        <% } else { %>
+                          ⏳ Pending
+                        <% } %>
+                      </span>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <div class="empty-state">
+            <p style="font-size: 1.1rem; margin-bottom: 1rem;">No bookings yet</p>
+            <p style="color: #ccc; margin-bottom: 1.5rem;">Create your first booking to get started</p>
+            <a href="/booking" class="btn-primary" style="width: auto; display: inline-block;">Book Now</a>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <a href="/booking" class="btn-primary">New Booking</a>
+        <a href="/inquiry" class="btn-primary">Send Inquiry</a>
+        <a href="/logout" class="btn-primary btn-danger">Logout</a>
+      </div>
     </div>
   </main>
 

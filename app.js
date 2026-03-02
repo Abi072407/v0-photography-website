@@ -114,12 +114,12 @@ app.use((req, res, next) => {
 // Routes
 app.get('/', async (req, res) => {
   try {
-    let photoList = photos; // fallback to in-memory
+    let photoList = photos.filter(p => p.featured); // fallback to in-memory featured only
     
     // Fetch from database if connected
     if (dbConnected) {
       const conn = await pool.getConnection();
-      const [rows] = await conn.execute('SELECT id, title, description, category, image, featured FROM gallery_photos ORDER BY created_at DESC');
+      const [rows] = await conn.execute('SELECT id, title, description, category, image, featured FROM gallery_photos WHERE featured = 1 ORDER BY created_at DESC');
       conn.release();
       photoList = rows;
     }
@@ -127,7 +127,7 @@ app.get('/', async (req, res) => {
     res.render('index', { photos: photoList, user: req.session.user });
   } catch (err) {
     console.log('[v0] Error loading homepage:', err);
-    res.render('index', { photos: photos, user: req.session.user });
+    res.render('index', { photos: photoList, user: req.session.user });
   }
 });
 
@@ -483,25 +483,6 @@ app.put('/admin/photo/:id', (req, res) => {
     Object.assign(photo, req.body);
   }
   res.json({ success: true });
-});
-
-app.put('/admin/photo/:id/feature', async (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  
-  try {
-    if (dbConnected) {
-      const conn = await pool.getConnection();
-      await conn.execute('UPDATE gallery_photos SET featured = ? WHERE id = ?', [req.body.featured ? 1 : 0, req.params.id]);
-      conn.release();
-    } else {
-      const photo = photos.find(p => p.id === parseInt(req.params.id));
-      if (photo) photo.featured = req.body.featured;
-    }
-    res.json({ success: true });
-  } catch (err) {
-    console.log('[v0] Error updating photo feature:', err);
-    res.status(500).json({ error: 'Failed to update photo' });
-  }
 });
 
 app.put('/admin/photo/:id/featured', async (req, res) => {

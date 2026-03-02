@@ -137,9 +137,61 @@
     .action-btn.delete:hover {
       background-color: #b71c1c;
     }
-    .status-pending { color: #ff9800; font-weight: bold; }
-    .status-approved { color: #4caf50; font-weight: bold; }
-    .status-rejected { color: #d32f2f; font-weight: bold; }
+    .status-pending { 
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #ff9800; 
+      font-weight: bold;
+      background: #fff3cd;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+    }
+    .status-approved { 
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #4caf50; 
+      font-weight: bold;
+      background: #d4edda;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+    }
+    .status-approved::before {
+      content: "✓";
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      background: #4caf50;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 20px;
+      color: white;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+    .status-rejected { 
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #d32f2f; 
+      font-weight: bold;
+      background: #ffcdd2;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+    }
+    body.dark-mode .status-pending {
+      background: #78350f;
+      color: #fcd34d;
+    }
+    body.dark-mode .status-approved {
+      background: #064e3b;
+      color: #a7f3d0;
+    }
+    body.dark-mode .status-rejected {
+      background: #7f1d1d;
+      color: #fca5a5;
+    }
     .empty-state {
       margin-top: 2rem;
       text-align: center;
