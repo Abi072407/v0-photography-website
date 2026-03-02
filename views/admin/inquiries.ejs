@@ -159,8 +159,58 @@
       background-color: #b71c1c;
     }
     .status-new { color: #2196f3; font-weight: bold; }
-    .status-read { color: #ff9800; font-weight: bold; }
-    .status-replied { color: #4caf50; font-weight: bold; }
+    .status-new { 
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #ff9800; 
+      font-weight: bold;
+      background: #fff3cd;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+    }
+    .status-read { 
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #ff9800; 
+      font-weight: bold;
+      background: #ffe0b2;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+    }
+    .status-replied { 
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #4caf50; 
+      font-weight: bold;
+      background: #d4edda;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+    }
+    .status-replied::before {
+      content: "✓";
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      background: #4caf50;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 20px;
+      color: white;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+    body.dark-mode .status-new,
+    body.dark-mode .status-read {
+      background: #78350f;
+      color: #fcd34d;
+    }
+    body.dark-mode .status-replied {
+      background: #064e3b;
+      color: #a7f3d0;
+    }
     .empty-state {
       margin-top: 2rem;
       text-align: center;

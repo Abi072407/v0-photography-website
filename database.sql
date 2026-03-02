@@ -6,8 +6,8 @@ CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(100) UNIQUE NOT NULL,
-  password VARCHAR(255) NOT NULL,
-  role ENUM('user', 'admin') DEFAULT 'user',
+  password_hash VARCHAR(255) NOT NULL,
+  is_admin BOOLEAN DEFAULT FALSE,
   theme ENUM('light', 'dark') DEFAULT 'light',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -19,7 +19,8 @@ CREATE TABLE gallery_photos (
   title VARCHAR(200) NOT NULL,
   description TEXT,
   category VARCHAR(50) NOT NULL,
-  image_path VARCHAR(255) NOT NULL,
+  image VARCHAR(255) NOT NULL,
+  featured BOOLEAN DEFAULT FALSE,
   uploaded_by INT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
@@ -30,7 +31,7 @@ CREATE TABLE inquiries (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
   email VARCHAR(100) NOT NULL,
-  phone VARCHAR(20),
+  subject VARCHAR(200),
   message TEXT NOT NULL,
   status ENUM('new', 'read', 'replied') DEFAULT 'new',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -68,5 +69,6 @@ INSERT INTO categories (name, description) VALUES
 ('Nature', 'Landscape and nature photography');
 
 -- Insert admin user (password: admin123)
-INSERT INTO users (name, email, password, role) VALUES
-('Admin', 'admin@photography.com', '$2b$10$YqU8kqd8Zr7Ps7L5Qs5V.eM5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z5Z', 'admin');
+-- Hash generated with: crypto.pbkdf2Sync('admin123', 'neverless-salt', 1000, 64, 'sha256').toString('hex')
+INSERT INTO users (name, email, password_hash, is_admin) VALUES
+('Admin', 'admin@photography.com', 'c3c3554b495c39759eab54da9c67a69fd4c6868e1def90a30bc1ed1f592a0c839c838f5ce89ed3893f64fe98bc8beb42d12398063cc2e8ed103b887ac0e33289', 1);

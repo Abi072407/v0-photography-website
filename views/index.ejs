@@ -5,78 +5,272 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Neverless - Photography Portfolio</title>
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    .hero {
+      background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+      padding: 8rem 2rem 6rem;
+      text-align: center;
+    }
+    
+    .hero h1 {
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 1.5rem;
+      color: #1a1a1a;
+    }
+    
+    .hero p {
+      font-size: clamp(1rem, 3vw, 1.25rem);
+      color: #666;
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+    
+    .btn-primary {
+      display: inline-block;
+      padding: 0.9rem 2rem;
+      background: #1a1a1a;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      border: 2px solid #1a1a1a;
+    }
+    
+    .btn-primary:hover {
+      background: transparent;
+      color: #1a1a1a;
+      transform: translateY(-2px);
+    }
+    
+    .gallery-section {
+      padding: 6rem 2rem;
+      background: #fafaf9;
+    }
+    
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 700;
+      margin-bottom: 4rem;
+      letter-spacing: -0.5px;
+      color: #1a1a1a;
+    }
+    
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    .gallery-item {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+    
+    .gallery-item:hover {
+      box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+      transform: translateY(-4px);
+    }
+    
+    .gallery-item img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+    
+    .gallery-item-content {
+      padding: 1.5rem;
+    }
+    
+    .gallery-item h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #1a1a1a;
+    }
+    
+    .gallery-item-category {
+      display: inline-block;
+      font-size: 0.8rem;
+      color: #888;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.75rem;
+    }
+    
+    .gallery-item p {
+      color: #666;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    
+    .services-section {
+      padding: 6rem 2rem;
+      background: white;
+    }
+    
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 3rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .service-card {
+      text-align: center;
+      padding: 2rem;
+    }
+    
+    .service-card h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #1a1a1a;
+    }
+    
+    .service-card p {
+      color: #666;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    
+    .cta-section {
+      padding: 6rem 2rem;
+      background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+      color: white;
+      text-align: center;
+    }
+    
+    .cta-section h2 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.5px;
+    }
+    
+    .cta-section p {
+      font-size: 1.1rem;
+      color: #ccc;
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      font-weight: 400;
+    }
+    
+    .btn-light {
+      display: inline-block;
+      padding: 0.9rem 2rem;
+      background: white;
+      color: #1a1a1a;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      border: 2px solid white;
+    }
+    
+    .btn-light:hover {
+      background: transparent;
+      color: white;
+      transform: translateY(-2px);
+    }
+    
+    .container { max-width: 1400px; margin: 0 auto; }
+    
+    .no-photos {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: #999;
+      padding: 3rem;
+      font-size: 1rem;
+    }
+    
+    @media (max-width: 768px) {
+      .hero { padding: 5rem 1.5rem 4rem; }
+      .hero h1 { font-size: 2rem; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; gap: 2rem; }
+    }
+  </style>
 </head>
 <body id="body" class="<%= user && user.theme === 'dark' ? 'dark-mode' : '' %>">
   <%- include('partials/navbar') %>
   
   <main>
-    <div class="hero">
+    <!-- Hero Section -->
+    <section class="hero">
       <h1>Neverless Photography</h1>
       <p>Capturing Moments, Creating Memories</p>
-      <a href="/booking" class="btn">Book a Session</a>
-    </div>
+      <a href="/booking" class="btn-primary">Book a Session</a>
+    </section>
 
-<div class="container">
-  <h2 class="text-center mt-4">Featured Work</h2>
-  
-  <div class="gallery-grid">
-    <% if (typeof photos !== 'undefined' && photos && photos.length > 0) { %>
-      <% photos.filter(p => p.featured).forEach(photo => { %>
-        <div class="photo-card" onclick="openModal('<%= photo.image %>')">
-          <img src="<%= photo.image %>" alt="<%= photo.title %>">
-          <div class="photo-overlay">
-            <h3><%= photo.title %></h3>
-            <p><%= photo.category %></p>
+    <!-- Featured Gallery Section -->
+    <section class="gallery-section">
+      <h2 class="section-title">Featured Work</h2>
+      <div class="gallery-grid">
+        <% if (typeof photos !== 'undefined' && photos && photos.length > 0) { %>
+          <% photos.forEach(photo => { %>
+            <div class="gallery-item">
+              <img src="<%= photo.image %>" alt="<%= photo.title %>">
+              <div class="gallery-item-content">
+                <div class="gallery-item-category"><%= photo.category %></div>
+                <h3><%= photo.title %></h3>
+                <p><%= photo.description %></p>
+              </div>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <div class="no-photos">
+            <p>Featured photos coming soon. Check back later!</p>
           </div>
+        <% } %>
+      </div>
+      
+      <div style="text-align: center; margin-top: 3rem;">
+        <a href="/gallery" class="btn-primary">View Full Gallery</a>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services-section">
+      <h2 class="section-title">Our Services</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <h3>Wedding Photography</h3>
+          <p>Capturing the essence of your special day with creativity and elegance. From intimate ceremonies to grand celebrations.</p>
         </div>
-      <% }); %>
-    <% } else { %>
-      <div class="photo-card" onclick="openModal('/placeholder.svg?height=400&width=400')">
-        <img src="/placeholder.svg?height=400&width=400" alt="Featured Photo">
-        <div class="photo-overlay">
-          <h3>Coming Soon</h3>
+        <div class="service-card">
+          <h3>Portrait Sessions</h3>
+          <p>Professional portraits that showcase your personality and style. Perfect for personal branding or memorable keepsakes.</p>
+        </div>
+        <div class="service-card">
+          <h3>Event Coverage</h3>
+          <p>Complete event documentation for corporate and private occasions. High-quality photos that tell your story.</p>
         </div>
       </div>
-    <% } %>
-  </div>
+    </section>
 
-  <div class="text-center mt-4">
-    <a href="/gallery" class="btn">View Full Gallery</a>
-  </div>
-
-  <div style="margin: 4rem 0; padding: 2rem; background-color: var(--accent); border-radius: 8px; text-align: center;">
-    <h2>Ready to Book?</h2>
-    <p style="margin: 1rem 0;">Let's create something beautiful together</p>
-    <a href="/booking" class="btn">Schedule Your Session</a>
-  </div>
-</div>
-
-<div id="photoModal" class="modal">
-  <div class="modal-content">
-    <span class="close-modal" onclick="closeModal()">&times;</span>
-    <img id="modalImage" src="" alt="">
-  </div>
-</div>
-
-<script>
-function openModal(imagePath) {
-  const modal = document.getElementById('photoModal');
-  const image = document.getElementById('modalImage');
-  image.src = imagePath;
-  modal.classList.add('active');
-}
-
-function closeModal() {
-  document.getElementById('photoModal').classList.remove('active');
-}
-
-window.onclick = function(event) {
-  const modal = document.getElementById('photoModal');
-  if (event.target == modal) {
-    modal.classList.remove('active');
-  }
-}
-</script>
+    <!-- CTA Section -->
+    <section class="cta-section">
+      <h2>Ready to Book?</h2>
+      <p>Get in touch and let's create something beautiful together</p>
+      <a href="/booking" class="btn-light">Start Booking Now</a>
+    </section>
   </main>
 
   <%- include('partials/footer') %>

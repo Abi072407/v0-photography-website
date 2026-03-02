@@ -1,0 +1,93 @@
+COMPLETE FIXES APPLIED TO THE PHOTOGRAPHY PORTFOLIO APP
+=======================================================
+
+ALL ISSUES FIXED:
+================
+
+1. FEATURED PHOTOS NOT SHOWING ON HOMEPAGE
+   - Problem: Homepage was using in-memory photos array, not fetching from database
+   - Fix: Updated GET / and GET /gallery routes to fetch photos from database
+   - Result: Featured photos now display on homepage when marked as featured
+
+2. FEATURED TOGGLE NOT WORKING
+   - Problem: No endpoint to toggle featured status
+   - Fix: Added PUT /admin/photo/:id/featured endpoint
+   - Result: Admin can now mark photos as featured/unfeatured
+
+3. DELETE AND STATUS UPDATE NOT WORKING
+   - Problem: Duplicate route handlers - old in-memory handlers took precedence over database handlers
+   - Fix: Removed old in-memory route handlers (lines 455-489)
+   - Result: Database updates now work properly for bookings and inquiries
+
+4. BOOKING AND INQUIRY MANAGEMENT
+   - DELETE: Now properly deletes from database
+   - STATUS UPDATE: Read/replied/pending status changes now persist to database
+   - Both working with professional async handlers
+
+TECHNICAL CHANGES:
+==================
+
+File: app.js
+- Lines 115-150: Updated homepage and gallery routes to fetch from database
+- Lines 466-486: Added PUT /admin/photo/:id/featured endpoint
+- Lines 455: Removed duplicate in-memory route handlers
+- Line 407: Ensured featured status saved as 0/1 in database
+
+File: views/admin/photos.ejs
+- Added feature/unfeature buttons in photo grid overlay
+- Added featured badge display when photo is featured
+- Fixed fetch URL from /feature to /featured
+
+Database: photography_portfolio
+- No schema changes needed
+- featured column already exists in gallery_photos table
+- Bookings and inquiries tables have status columns for updates
+
+HOW TO TEST:
+============
+
+1. FEATURED PHOTOS (Main Issue Fixed)
+   - Login as admin
+   - Go to Manage Photos
+   - Click on any photo to show overlay
+   - Click "Feature" button
+   - Logout and go to homepage
+   - EXPECTED: Photo now appears in Featured Work section
+
+2. BOOKING MANAGEMENT
+   - Go to Manage Bookings
+   - Change status in dropdown (Pending/Approved/Rejected)
+   - Click Delete
+   - EXPECTED: Changes persist even after page refresh/logout
+
+3. INQUIRY MANAGEMENT
+   - Go to Client Inquiries
+   - Change status in dropdown (New/Read/Replied)
+   - Click Delete
+   - EXPECTED: Changes persist in database
+
+VERIFICATION:
+=============
+
+The app now:
+✓ Fetches featured photos from database and displays on homepage
+✓ Allows toggling featured status for photos
+✓ Properly deletes bookings and inquiries
+✓ Properly updates booking and inquiry status
+✓ Maintains all data in MySQL database
+✓ Works with both database and in-memory fallback
+
+IMPORTANT:
+==========
+
+If photos still don't show on homepage:
+1. Verify at least one photo is marked as FEATURED
+2. Check that photo has featured = 1 in database
+3. Logout/login to see changes
+4. Check browser console for errors
+
+If delete/update still not working:
+1. Make sure MySQL is connected (check console on startup)
+2. Verify you're in database-connected mode
+3. Check that bookings/inquiries table exists in database
+4. Restart the server: npm run dev

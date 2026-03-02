@@ -5,11 +5,43 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
 import mysql from 'mysql2/promise.js';
+import multer from 'multer';
+import fs from 'fs';
 
 dotenv.config();
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Create uploads directory if it doesn't exist
+const uploadsDir = path.join(__dirname, 'public/uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// Multer configuration for file uploads
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadsDir);
+  },
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+
+const upload = multer({
+  storage: storage,
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  fileFilter: (req, file, cb) => {
+    const allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (allowedMimes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only images are allowed.'));
+    }
+  }
+});
 
 // MySQL Connection Pool
 const pool = mysql.createPool({
@@ -80,12 +112,42 @@ app.use((req, res, next) => {
 });
 
 // Routes
-app.get('/', (req, res) => {
-  res.render('index', { photos });
+app.get('/', async (req, res) => {
+  try {
+    let photoList = photos.filter(p => p.featured); // fallback to in-memory featured only
+    
+    // Fetch from database if connected
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      const [rows] = await conn.execute('SELECT id, title, description, category, image, featured FROM gallery_photos WHERE featured = 1 ORDER BY created_at DESC');
+      conn.release();
+      photoList = rows;
+    }
+    
+    res.render('index', { photos: photoList, user: req.session.user });
+  } catch (err) {
+    console.log('[v0] Error loading homepage:', err);
+    res.render('index', { photos: photoList, user: req.session.user });
+  }
 });
 
-app.get('/gallery', (req, res) => {
-  res.render('gallery', { photos });
+app.get('/gallery', async (req, res) => {
+  try {
+    let photoList = photos; // fallback to in-memory
+    
+    // Fetch from database if connected
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      const [rows] = await conn.execute('SELECT id, title, description, category, image, featured FROM gallery_photos ORDER BY created_at DESC');
+      conn.release();
+      photoList = rows;
+    }
+    
+    res.render('gallery', { photos: photoList, user: req.session.user });
+  } catch (err) {
+    console.log('[v0] Error loading gallery:', err);
+    res.render('gallery', { photos: photos, user: req.session.user });
+  }
 });
 
 app.get('/inquiry', (req, res) => {
@@ -140,45 +202,95 @@ app.get('/login', (req, res) => {
   res.render('login');
 });
 
-app.post('/login', (req, res) => {
-  const { email, password } = req.body;
-  const user = users.find(u => u.email === email);
-  
-  if (!user || !verifyPassword(password, user.passwordHash)) {
-    return res.status(401).render('login', { error: 'Invalid credentials' });
+app.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    let user = null;
+    
+    // Try database first, then fallback to in-memory
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      const [rows] = await conn.execute('SELECT * FROM users WHERE email = ?', [email]);
+      conn.release();
+      if (rows.length > 0) user = rows[0];
+    } else {
+      user = users.find(u => u.email === email);
+    }
+    
+    if (!user || !verifyPassword(password, user.password_hash || user.passwordHash)) {
+      return res.status(401).render('login', { error: 'Invalid credentials' });
+    }
+    
+    req.session.user = { 
+      id: user.id, 
+      name: user.name, 
+      email: user.email, 
+      isAdmin: user.is_admin || user.isAdmin, 
+      theme: user.theme || 'light' 
+    };
+    res.redirect(user.is_admin || user.isAdmin ? '/admin' : '/profile');
+  } catch (err) {
+    console.log('[v0] Login error:', err);
+    res.status(500).render('login', { error: 'Login failed' });
   }
-  
-  req.session.user = { id: user.id, name: user.name, email: user.email, isAdmin: user.isAdmin, theme: user.theme };
-  res.redirect(user.isAdmin ? '/admin' : '/profile');
 });
 
 app.get('/register', (req, res) => {
   res.render('register');
 });
 
-app.post('/register', (req, res) => {
-  const { name, email, password, confirmPassword } = req.body;
-  
-  if (!password || password !== confirmPassword) {
-    return res.status(400).render('register', { error: 'Passwords do not match' });
+app.post('/register', async (req, res) => {
+  try {
+    const { name, email, password, confirmPassword } = req.body;
+    
+    if (!password || password !== confirmPassword) {
+      return res.status(400).render('register', { error: 'Passwords do not match' });
+    }
+    
+    // Check if email exists in database
+    let emailExists = false;
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      const [rows] = await conn.execute('SELECT id FROM users WHERE email = ?', [email]);
+      conn.release();
+      emailExists = rows.length > 0;
+    } else {
+      emailExists = users.find(u => u.email === email) !== undefined;
+    }
+    
+    if (emailExists) {
+      return res.status(400).render('register', { error: 'Email already exists' });
+    }
+    
+    const newUser = {
+      name,
+      email,
+      passwordHash: hashPassword(password),
+      isAdmin: false,
+      theme: 'light'
+    };
+    
+    // Save to database if connected
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      await conn.execute(
+        'INSERT INTO users (name, email, password_hash, is_admin, theme) VALUES (?, ?, ?, ?, ?)',
+        [newUser.name, newUser.email, newUser.passwordHash, 0, newUser.theme]
+      );
+      const [result] = await conn.execute('SELECT LAST_INSERT_ID() as id');
+      conn.release();
+      newUser.id = result[0].id;
+    } else {
+      newUser.id = users.length + 1;
+      users.push(newUser);
+    }
+    
+    req.session.user = { id: newUser.id, name: newUser.name, email: newUser.email, isAdmin: false, theme: 'light' };
+    res.render('login', { success: 'Account created! Please login.' });
+  } catch (err) {
+    console.log('[v0] Register error:', err);
+    res.status(500).render('register', { error: 'Registration failed' });
   }
-  
-  if (users.find(u => u.email === email)) {
-    return res.status(400).render('register', { error: 'Email already exists' });
-  }
-  
-  const newUser = {
-    id: users.length + 1,
-    name,
-    email,
-    passwordHash: hashPassword(password),
-    isAdmin: false,
-    theme: 'light'
-  };
-  users.push(newUser);
-  
-  req.session.user = { id: newUser.id, name: newUser.name, email: newUser.email, isAdmin: false, theme: 'light' };
-  res.render('login', { success: 'Account created! Please login.' });
 });
 
 app.get('/logout', (req, res) => {
@@ -187,10 +299,23 @@ app.get('/logout', (req, res) => {
   });
 });
 
-app.get('/profile', (req, res) => {
+app.get('/profile', async (req, res) => {
   if (!req.session.user) return res.redirect('/login');
-  const userBookings = bookings.filter(b => b.email === req.session.user.email);
-  res.render('profile', { bookings: userBookings });
+  try {
+    let userBookings = bookings.filter(b => b.email === req.session.user.email);
+    
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      const [rows] = await conn.execute('SELECT * FROM bookings WHERE email = ? ORDER BY created_at DESC', [req.session.user.email]);
+      conn.release();
+      userBookings = rows;
+    }
+    
+    res.render('profile', { bookings: userBookings, user: req.session.user });
+  } catch (err) {
+    console.log('[v0] Profile error:', err);
+    res.render('profile', { bookings: [], user: req.session.user });
+  }
 });
 
 app.post('/profile/theme', (req, res) => {
@@ -201,14 +326,55 @@ app.post('/profile/theme', (req, res) => {
 });
 
 // Admin routes
-app.get('/admin', (req, res) => {
+app.get('/admin', async (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.redirect('/login');
-  res.render('admin/dashboard', { bookings, inquiries, photos, user: req.session.user });
+  let userList = users.filter(u => !u.isAdmin).slice(1);
+  let bookingList = bookings;
+  let inquiryList = inquiries;
+  let photoList = photos;
+  
+  if (dbConnected) {
+    try {
+      const conn = await pool.getConnection();
+      const [users_rows] = await conn.execute('SELECT id, name, email, is_admin, created_at FROM users WHERE is_admin = 0 ORDER BY created_at DESC');
+      const [bookings_rows] = await conn.execute('SELECT * FROM bookings ORDER BY created_at DESC');
+      const [inquiries_rows] = await conn.execute('SELECT * FROM inquiries ORDER BY created_at DESC');
+      const [photos_rows] = await conn.execute('SELECT * FROM gallery_photos ORDER BY created_at DESC');
+      conn.release();
+      userList = users_rows;
+      bookingList = bookings_rows;
+      inquiryList = inquiries_rows;
+      photoList = photos_rows;
+    } catch (err) {
+      console.log('[v0] Error fetching admin data:', err);
+    }
+  }
+  
+  res.render('admin/dashboard', { bookings: bookingList, inquiries: inquiryList, photos: photoList, users: userList, user: req.session.user });
 });
 
-app.get('/admin/dashboard', (req, res) => {
+app.get('/admin/dashboard', async (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).render('404');
-  res.render('admin/dashboard', { bookings, inquiries, photos, user: req.session.user });
+  let bookingList = bookings;
+  let inquiryList = inquiries;
+  let photoList = photos;
+  
+  if (dbConnected) {
+    try {
+      const conn = await pool.getConnection();
+      const [bookings_rows] = await conn.execute('SELECT * FROM bookings ORDER BY created_at DESC');
+      const [inquiries_rows] = await conn.execute('SELECT * FROM inquiries ORDER BY created_at DESC');
+      const [photos_rows] = await conn.execute('SELECT * FROM gallery_photos ORDER BY created_at DESC');
+      conn.release();
+      bookingList = bookings_rows;
+      inquiryList = inquiries_rows;
+      photoList = photos_rows;
+    } catch (err) {
+      console.log('[v0] Error fetching dashboard data:', err);
+    }
+  }
+  
+  res.render('admin/dashboard', { bookings: bookingList, inquiries: inquiryList, photos: photoList, user: req.session.user });
 });
 
 app.get('/admin/photos', async (req, res) => {
@@ -263,29 +429,51 @@ app.get('/admin/inquiries', async (req, res) => {
 });
 
 // Photo Management
-app.post('/admin/photo', async (req, res) => {
+app.post('/admin/photo', upload.single('photo'), async (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const { title, category, description, imageData } = req.body;
   
   try {
+    const { title, category, description } = req.body;
+    
+    // Validate required fields
+    if (!title || !category) {
+      return res.status(400).json({ error: 'Title and category are required' });
+    }
+    
+    const imageUrl = req.file ? `/uploads/${req.file.filename}` : '/placeholder.svg?width=300&height=300';
+    
     if (dbConnected) {
       const conn = await pool.getConnection();
       await conn.execute(
-        'INSERT INTO gallery_photos (title, category, description, image, featured) VALUES (?, ?, ?, ?, ?)',
-        [title, category, description, imageData || '/placeholder.svg?width=300&height=300', false]
+        'INSERT INTO gallery_photos (title, category, description, image, featured, uploaded_by) VALUES (?, ?, ?, ?, ?, ?)',
+        [title, category, description || '', imageUrl, 0, req.session.user.id]
       );
       const [result] = await conn.execute('SELECT LAST_INSERT_ID() as id');
       conn.release();
-      return res.json({ success: true, photo: { id: result[0].id, title, category, description, image: imageData, featured: false } });
+      return res.json({ success: true, photo: { id: result[0].id, title, category, description, image: imageUrl, featured: false } });
     } else {
-      const newPhoto = { id: photos.length + 1, title, category, description, image: imageData || '/placeholder.svg?width=300&height=300', featured: false };
+      const newPhoto = { id: photos.length + 1, title, category, description: description || '', image: imageUrl, featured: false };
       photos.push(newPhoto);
       return res.json({ success: true, photo: newPhoto });
     }
   } catch (err) {
     console.log('[v0] Error uploading photo:', err);
-    res.status(500).json({ error: 'Failed to upload photo' });
+    res.status(500).json({ error: 'Failed to upload photo: ' + err.message });
   }
+});
+
+// Multer error handling middleware
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({ error: 'File too large. Max 10MB allowed.' });
+    }
+    return res.status(400).json({ error: 'File upload error: ' + err.message });
+  } else if (err) {
+    console.log('[v0] Upload middleware error:', err);
+    return res.status(400).json({ error: err.message });
+  }
+  next();
 });
 
 app.put('/admin/photo/:id', (req, res) => {
@@ -297,21 +485,23 @@ app.put('/admin/photo/:id', (req, res) => {
   res.json({ success: true });
 });
 
-app.put('/admin/photo/:id/feature', async (req, res) => {
+app.put('/admin/photo/:id/featured', async (req, res) => {
   if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
   
   try {
+    const { featured } = req.body;
+    
     if (dbConnected) {
       const conn = await pool.getConnection();
-      await conn.execute('UPDATE gallery_photos SET featured = ? WHERE id = ?', [req.body.featured ? 1 : 0, req.params.id]);
+      await conn.execute('UPDATE gallery_photos SET featured = ? WHERE id = ?', [featured ? 1 : 0, req.params.id]);
       conn.release();
     } else {
       const photo = photos.find(p => p.id === parseInt(req.params.id));
-      if (photo) photo.featured = req.body.featured;
+      if (photo) photo.featured = featured;
     }
     res.json({ success: true });
   } catch (err) {
-    console.log('[v0] Error updating photo feature:', err);
+    console.log('[v0] Error updating featured status:', err);
     res.status(500).json({ error: 'Failed to update photo' });
   }
 });
@@ -335,41 +525,7 @@ app.delete('/admin/photo/:id', async (req, res) => {
   }
 });
 
-// Booking Management
-app.put('/admin/booking/:id', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const { status } = req.body;
-  const booking = bookings.find(b => b.id === parseInt(req.params.id));
-  if (booking) booking.status = status;
-  res.json({ success: true });
-});
-
-app.delete('/admin/booking/:id', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const index = bookings.findIndex(b => b.id === parseInt(req.params.id));
-  if (index > -1) {
-    bookings.splice(index, 1);
-  }
-  res.json({ success: true });
-});
-
-// Inquiry Management
-app.put('/admin/inquiry/:id', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const { status } = req.body;
-  const inquiry = inquiries.find(i => i.id === parseInt(req.params.id));
-  if (inquiry) inquiry.status = status;
-  res.json({ success: true });
-});
-
-app.delete('/admin/inquiry/:id', (req, res) => {
-  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
-  const index = inquiries.findIndex(i => i.id === parseInt(req.params.id));
-  if (index > -1) {
-    inquiries.splice(index, 1);
-  }
-  res.json({ success: true });
-});
+// Old endpoints removed - using async database endpoints below
 
 // Admin credential management
 app.get('/admin/settings', (req, res) => {
@@ -481,6 +637,46 @@ app.delete('/admin/inquiry/:id', async (req, res) => {
   }
 });
 
+// User Management API
+app.get('/admin/users', async (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  
+  try {
+    let userList = users.filter(u => !u.isAdmin).map(u => ({ id: u.id, name: u.name, email: u.email }));
+    
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      const [rows] = await conn.execute('SELECT id, name, email, created_at FROM users WHERE is_admin = 0');
+      conn.release();
+      userList = rows;
+    }
+    
+    res.json({ success: true, users: userList });
+  } catch (err) {
+    console.log('[v0] Error fetching users:', err);
+    res.status(500).json({ error: 'Failed to fetch users' });
+  }
+});
+
+app.delete('/admin/user/:id', async (req, res) => {
+  if (!req.session.user || !req.session.user.isAdmin) return res.status(403).json({ error: 'Unauthorized' });
+  
+  try {
+    if (dbConnected) {
+      const conn = await pool.getConnection();
+      await conn.execute('DELETE FROM users WHERE id = ? AND is_admin = 0', [req.params.id]);
+      conn.release();
+    } else {
+      const index = users.findIndex(u => u.id === parseInt(req.params.id) && !u.isAdmin);
+      if (index > -1) users.splice(index, 1);
+    }
+    res.json({ success: true });
+  } catch (err) {
+    console.log('[v0] Error deleting user:', err);
+    res.status(500).json({ error: 'Failed to delete user' });
+  }
+});
+
 // Debug endpoint
 app.get('/debug/data', (req, res) => {
   res.json({
@@ -507,19 +703,46 @@ const PORT = process.env.PORT || 3000;
 
 function initServer() {
   try {
-    // Initialize admin user
-    users.push({
-      id: 1,
-      name: 'Admin User',
-      email: 'admin@photography.com',
-      passwordHash: hashPassword('admin123'),
-      isAdmin: true,
-      theme: 'light'
-    });
+    // Initialize admin user only if not already exists
+    if (!users.find(u => u.email === 'admin@photography.com')) {
+      users.push({
+        id: 1,
+        name: 'Admin User',
+        email: 'admin@photography.com',
+        passwordHash: hashPassword('admin123'),
+        isAdmin: true,
+        theme: 'light'
+      });
+    }
 
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`[v0] Server running on http://localhost:${PORT}`);
       console.log(`[v0] Demo Credentials: admin@photography.com / admin123`);
+    });
+
+    // Handle port already in use
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`[v0] ERROR: Port ${PORT} is already in use!`);
+        console.error('[v0] Solutions:');
+        console.error(`1. Kill process using port ${PORT}:`);
+        console.error(`   Windows: netstat -ano | findstr :${PORT}  then  taskkill /PID <PID> /F`);
+        console.error(`   Mac/Linux: lsof -i :${PORT}  then  kill -9 <PID>`);
+        console.error(`2. Use a different port: PORT=3001 npm run dev`);
+        process.exit(1);
+      } else {
+        console.error('[v0] Server error:', err);
+        process.exit(1);
+      }
+    });
+
+    // Graceful shutdown
+    process.on('SIGINT', () => {
+      console.log('[v0] Shutting down gracefully...');
+      server.close(() => {
+        console.log('[v0] Server closed');
+        process.exit(0);
+      });
     });
   } catch (err) {
     console.error('[v0] Initialization error:', err);
